@@ -70,14 +70,14 @@ body{background:#0f172a;...}
   </div>
 </div>
 <div class="nav">
-  const tg=window.Telegram?.WebApp;if(tg)tg.expand();
+  <div class="active" onclick="tab('home',this)">🏠 ዋና ገጽ</div>
 <div onclick="tab('game',this)">🎱 መጫወቻ</div>
   <div onclick="tab('admin',this)">🛡️ Admin</div>
 </div>
 <script>
-const tg=window.Telegram.WebApp;tg.expand();
+const tg=window.Telegram?.WebApp;if(tg)tg.expand();
 if(tg.initDataUnsafe?.user)document.getElementById('uName').innerText=tg.initDataUnsafe.user.first_name;
-let bal=100,sel=null,taken=[12,45,7],called=[],iv=null,sec=120;
+let bal=100,sel=null,taken=[12,45,7],called=[],iv=null,sec=120
 function tab(id,el){document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav div').forEach(n=>n.classList.remove('active'));if(el)el.classList.add('active')}
 setInterval(()=>{if(sec>0){sec--;document.getElementById('tmr').innerText=`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`}},1000);
 function setT(){let m=parseInt(document.getElementById('mIn').value);if(m>0){sec=m*60;alert('ሰዓት ተስተካክሏል!')}}
