@@ -1,1 +1,94 @@
 
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ሳቅ በተራ - ቢንጎ</title>
+<script src="https://telegram.org"></script>
+<style>
+body{background:#0f172a;color:#f8fafc;font-family:sans-serif;margin:0;padding-bottom:75px;user-select:none}
+.header{background:#1e293b;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155}
+.brand{font-size:18px;font-weight:900;color:#f59e0b}
+.bal{background:rgba(16,185,129,.15);border:1px solid #10b981;color:#10b981;padding:6px 12px;border-radius:20px;font-weight:bold}
+.box{padding:16px;max-width:480px;margin:auto}
+.sec{display:none}.sec.active{display:block}
+.hero{background:linear-gradient(135deg,#f59e0b,#b45309);border-radius:16px;padding:18px;text-align:center;margin-bottom:16px}
+.timer{background:rgba(0,0,0,.3);display:inline-block;padding:8px 18px;border-radius:12px;font-size:26px;font-weight:800;margin:8px 0}
+.card{background:#1e293b;border-radius:14px;padding:16px;margin-bottom:16px;border:1px solid #334155}
+.btn{width:100%;padding:14px;border:none;border-radius:12px;font-size:16px;font-weight:bold;cursor:pointer;background:#f59e0b;color:#000}
+.btn-g{background:#10b981;color:#fff}.btn-r{background:#ef4444;color:#fff}
+.c-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-height:250px;overflow-y:auto;margin-top:10px}
+.c-num{background:#334155;padding:10px 0;text-align:center;border-radius:8px;font-weight:bold;cursor:pointer}
+.c-num.sel{background:#f59e0b;color:#000}.c-num.taken{background:#0f172a;color:#475569;text-decoration:line-through}
+.b-head,.b-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center}
+.b-head{font-weight:900;font-size:20px;color:#f59e0b;margin-bottom:6px}
+.cell{aspect-ratio:1;background:#334155;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:bold;cursor:pointer}
+.cell.mark{background:#10b981;color:#fff}.cell.free{background:#f59e0b;color:#000;font-size:13px}
+.ball{width:64px;height:64px;border-radius:50%;background:#f59e0b;color:#000;font-size:22px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:auto}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#1e293b;border-top:1px solid #334155;display:flex;padding:10px 0}
+.nav div{flex:1;text-align:center;font-size:13px;color:#94a3b8;cursor:pointer}.nav div.active{color:#f59e0b;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="header">
+  <div><div class="brand">🎉 ሳቅ በተራ ቢንጎ</div><div style="font-size:12px;color:#94a3b8" id="uName">ተጫዋች</div></div>
+  <div class="bal" id="uBal">100 ETB</div>
+</div>
+<div class="box">
+  <div id="home" class="sec active">
+    <div class="hero"><div>ቀጣይ የ«ሳቅ በተራ» ጨዋታ ቀጠሮ</div><div class="timer" id="tmr">02:00</div><div>ሽልማት (Full House): <b>500 ETB</b></div></div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;font-weight:bold;color:#f59e0b"><span>ካርቴላ ይምረጡ (10 ETB)</span><span id="cLbl">አልተመረጠም</span></div>
+      <div class="c-grid" id="cGrid"></div>
+      <button class="btn" style="margin-top:14px" onclick="buy()">ካርቴላውን ግዛና ጀምር</button>
+    </div>
+  </div>
+  <div id="game" class="sec">
+    <div class="card" style="text-align:center">
+      <div style="font-size:12px;color:#94a3b8">የተጠራ ቁጥር (<span id="cnt">0</span>/75)</div>
+      <div class="ball" id="ball">--</div>
+    </div>
+    <div class="card">
+      <div style="margin-bottom:10px;font-weight:bold;color:#f59e0b">ካርቴላ #<span id="actC">-</span> (Full House)</div>
+      <div class="b-head"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>
+      <div class="b-grid" id="board"></div>
+      <button class="btn btn-g" style="margin-top:14px" onclick="win()">🎉 ሳቅ በተራ! (BINGO)</button>
+    </div>
+  </div>
+  <div id="admin" class="sec">
+    <div class="card">
+      <div style="font-weight:bold;color:#f59e0b;margin-bottom:10px">⚙️ Admin መቆጣጠሪያ</div>
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <button class="btn btn-g" onclick="draw()">ጨዋታ አስጀምር</button>
+        <button class="btn btn-r" onclick="rst()">አዲስ ዙር</button>
+      </div>
+      <div style="display:flex;gap:8px">
+        <input type="number" id="mIn" placeholder="ደቂቃ" style="flex:1;padding:10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff">
+        <button class="btn" style="width:auto;padding:10px 16px" onclick="setT()">ሰዓት ሙላ</button>
+      </div>
+    </div>
+    <div class="card"><div style="font-weight:bold;color:#f59e0b;margin-bottom:8px">👥 የተጫዋቾች መረጃ</div><div>• አበበ (ካርቴላ #12) - 150 ETB</div><div>• ሳራ (ካርቴላ #45) - 80 ETB</div></div>
+  </div>
+</div>
+<div class="nav">
+  <div class="active" onclick="tab('home',this)">🏠 ዋና ገጽ</div>
+  <div onclick="tab('game',this)">🎱 መጫወቻ</div>
+  <div onclick="tab('admin',this)">🛡️ Admin</div>
+</div>
+<script>
+const tg=window.Telegram.WebApp;tg.expand();
+if(tg.initDataUnsafe?.user)document.getElementById('uName').innerText=tg.initDataUnsafe.user.first_name;
+let bal=100,sel=null,taken=[12,45,7],called=[],iv=null,sec=120;
+function tab(id,el){document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav div').forEach(n=>n.classList.remove('active'));if(el)el.classList.add('active')}
+setInterval(()=>{if(sec>0){sec--;document.getElementById('tmr').innerText=`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`}},1000);
+function setT(){let m=parseInt(document.getElementById('mIn').value);if(m>0){sec=m*60;alert('ሰዓት ተስተካክሏል!')}}
+for(let i=1;i<=100;i++){let d=document.createElement('div');d.className='c-num'+(taken.includes(i)?' taken':'');d.innerText=i;d.onclick=()=>{if(taken.includes(i))return;document.querySelectorAll('.c-num').forEach(e=>e.classList.remove('sel'));d.classList.add('sel');sel=i;document.getElementById('cLbl').innerText='#'+i};document.getElementById('cGrid').appendChild(d)}
+function buy(){if(!sel)return alert('ካርቴላ ይምረጡ!');if(bal<10)return alert('ሂሳብ የለም!');bal-=10;document.getElementById('uBal').innerText=bal+' ETB';document.getElementById('actC').innerText=sel;mkBoard();tab('game',document.querySelectorAll('.nav div')[1]);draw()}
+function mkBoard(){const r=[[1,15],[16,30],[31,45],[46,60],[61,75]],cols=r.map(([a,b])=>{let n=[];while(n.length<5){let x=Math.floor(Math.random()*(b-a+1))+a;if(!n.includes(x))n.push(x)}return n}),bd=document.getElementById('board');bd.innerHTML='';for(let row=0;row<5;row++)for(let col=0;col<5;col++){let c=document.createElement('div');c.className='cell';if(row===2&&col===2){c.innerText='FREE';c.classList.add('free','mark')}else{let num=cols[col][row];c.innerText=num;c.onclick=()=>{if(called.includes(num))c.classList.toggle('mark');else alert('ገና አልተጠራም!')}}bd.appendChild(c)}}
+function draw(){if(iv)return;iv=setInterval(()=>{if(called.length>=75)return clearInterval(iv);let n;do{n=Math.floor(Math.random()*75)+1}while(called.includes(n));called.push(n);let L=n<=15?'B':n<=30?'I':n<=45?'N':n<=60?'G':'O';document.getElementById('ball').innerText=L+'-'+n;document.getElementById('cnt').innerText=called.length},3000)}
+function win(){let cs=document.querySelectorAll('.cell:not(.free)');if(Array.from(cs).every(c=>c.classList.contains('mark'))){clearInterval(iv);bal+=500;document.getElementById('uBal').innerText=bal+' ETB';alert('🎉 Full House አሸንፈዋል! 500 ETB ተጨምሯል።')}else alert('❌ Full House አልሞላም!')}
+function rst(){clearInterval(iv);iv=null;called=[];document.getElementById('ball').innerText='--';document.getElementById('cnt').innerText='0';alert('አዲስ ዙር ተጀምሯል!')}
+</script>
+</body>
+</html>
