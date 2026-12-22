@@ -13,6 +13,7 @@ WEBAPP_URL = "https://kifta-bingo-bot.onrender.com"
 TELEBIRR_NO = "0930830854"
 CBE_ACCOUNT = "1000712181722"
 ACCOUNT_NAME = "ሳቅ በተራ ቢንጎ"
+TICKET_PRICE = 10
 
 bot = telebot.TeleBot(BOT_TOKEN, threaded=False)
 app = Flask(__name__)
