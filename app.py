@@ -1,3 +1,4 @@
+
 import os
 import sqlite3
 import random
@@ -11,7 +12,8 @@ from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "9170977297:AAFoxNttnjvyfcTg3-WWLIXaqDscUZ7gw5I")
 ADMIN_ID = int(os.environ.get("ADMIN_ID", "7817612051"))  # የአንተን Telegram ID እዚህ አስገባ
 WEBAPP_URL = "https://onrender.com"
-
+TELEBIRR_NO = "0930830854"       # <-- የራስህን ቴሌብር ቁጥር እዚህ አስገባ
+CBE_ACCOUNT = "1000712181722"    # <-- የራስህን CBE አካውንት ቁጥር እዚህ አስገባ
 bot = telebot.TeleBot(BOT_TOKEN, threaded=False)
 app = Flask(__name__)
 
