@@ -6,11 +6,11 @@ from flask import Flask, request, jsonify, Response
 import telebot
 from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
 
-BOT_TOKEN = os.environ.get("9170977297:AAFoxNttnjvyfcTg3-WWLIXaqDscUZ7gw5I")
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "YOUR_BOT_TOKEN_HERE")
 ADMIN_ID = int(os.environ.get("ADMIN_ID", "7817612051"))
 WEBAPP_URL = "https://onrender.com"
 
-TELEBIRR_NO = "0930830854"
+TELEBIRR_NO = "0950830834"
 CBE_ACCOUNT = "1000712181722"
 ACCOUNT_NAME = "ሳቅ በተራ ቢንጎ"
 
@@ -20,20 +20,8 @@ app = Flask(__name__)
 def init_db():
     conn = sqlite3.connect("sak_betera.db")
     c = conn.cursor()
-    c.execute('''CREATE TABLE IF NOT EXISTS users (
-        user_id INTEGER PRIMARY KEY,
-        name TEXT,
-        balance INTEGER DEFAULT 20
-    )''')
-    c.execute('''CREATE TABLE IF NOT EXISTS deposits (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        user_id INTEGER,
-        name TEXT,
-        method TEXT,
-        amount INTEGER,
-        ref_code TEXT,
-        status TEXT DEFAULT 'pending'
-    )''')
+    c.execute("CREATE TABLE IF NOT EXISTS users (user_id INTEGER PRIMARY KEY, name TEXT, balance INTEGER DEFAULT 20)")
+    c.execute("CREATE TABLE IF NOT EXISTS deposits (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, name TEXT, method TEXT, amount INTEGER, ref_code TEXT, status TEXT DEFAULT 'pending')")
     conn.commit()
     conn.close()
 
@@ -398,14 +386,11 @@ def api_deposit():
     method = data.get("method")
     amount = int(data.get("amount", 0))
     ref = data.get("ref", "")
-
     conn = sqlite3.connect("sak_betera.db")
     c = conn.cursor()
-    c.execute("INSERT INTO deposits (user_id, name, method, amount, ref_code) VALUES (?, ?, ?, ?, ?)",
-              (uid, name, method, amount, ref))
+    c.execute("INSERT INTO deposits (user_id, name, method, amount, ref_code) VALUES (?, ?, ?, ?, ?)", (uid, name, method, amount, ref))
     conn.commit()
     conn.close()
-
     try:
         bot.send_message(ADMIN_ID, f"💰 አዲስ የክፍያ ጥያቄ!\n👤 ተጫዋች: {name}\n🏦 መንገድ: {method}\n💵 መጠን: {amount} ETB\n🧾 Ref: {ref}\n\nበAdmin Dashboard ላይ ያጽድቁት።")
     except Exception:
@@ -428,7 +413,6 @@ def api_admin_deposit():
     data = request.json
     dep_id = int(data.get("id"))
     action = data.get("action")
-
     conn = sqlite3.connect("sak_betera.db")
     c = conn.cursor()
     c.execute("SELECT user_id, amount FROM deposits WHERE id = ? AND status = 'pending'", (dep_id,))
@@ -436,7 +420,6 @@ def api_admin_deposit():
     if not row:
         conn.close()
         return jsonify({"msg": "ጥያቄው አልተገኘም ወይም ቀድሞ ተስተናግዷል።"})
-
     uid, amount = row
     if action == "approve":
         c.execute("UPDATE deposits SET status = 'approved' WHERE id = ?", (dep_id,))
@@ -445,7 +428,6 @@ def api_admin_deposit():
     else:
         c.execute("UPDATE deposits SET status = 'rejected' WHERE id = ?", (dep_id,))
         msg = "❌ የክፍያ ጥያቄው ውድቅ ተደርጓል።"
-
     conn.commit()
     conn.close()
     return jsonify({"msg": msg})
@@ -506,4 +488,3 @@ with app.app_context():
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port)
-
