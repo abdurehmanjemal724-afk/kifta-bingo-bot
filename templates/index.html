@@ -66,17 +66,8 @@ body{background:#0f172a;color:#f8fafc;padding-bottom:80px;user-select:none}
   <div id="home" class="sec active">
     <div class="hero">
       <div id="stTxt" style="font-size:13px">ቀጣይ የ«ሳቅ በተራ» ጨዋታ ቀጠሮ</div>
-      <div class="timer" id="tmr">02:00</div>
-    </div>
+      <div class="timer" id="tmr">02:00</div></div>    
 
-    <div class="card">
-      <div style="font-size:12px;color:#94a3b8;margin-bottom:6px">የመወራረጃ መጠን ይምረጡ (ብር)፦</div>
-      <div class="bet-row"> <div class="card">
-      <div style="font-weight:bold;color:#f59e0b;margin-bottom:6px">🎁 ጓደኛ ይጋብዙ (5 ብር ቦነስ)</div>
-      <div class="p-box"><b id="refUrl" style="font-size:12px;color:#38bdf8;word-break:break-all"></b><button class="btn btn-sm" onclick="cp(document.getElementById('refUrl').innerText)">Copy</button></div>
-      <div style="font-weight:bold;color:#f59e0b;margin:10px 0 6px">📜 የጨዋታ ታሪክ (History)</div>
-      <div id="hList" style="font-size:13px;color:#94a3b8">ገና አልተጫወቱም</div>
-      </div>
         <button class="bet-btn active" onclick="setBet(10,this)">10 ብር</button>
         <button class="bet-btn" onclick="setBet(20,this)">20 ብር</button>
         <button class="bet-btn" onclick="setBet(50,this)">50 ብር</button>
@@ -111,6 +102,13 @@ body{background:#0f172a;color:#f8fafc;padding-bottom:80px;user-select:none}
 
   <!-- 2. WALLET (TELEBIRR & CBE) -->
   <div id="wallet" class="sec">
+        <div class="card">
+      <div style="font-weight:bold;color:#f59e0b;margin-bottom:6px">🎁 ጓደኛ ይጋብዙ (5 ብር ቦነስ)</div>
+      <div class="p-box"><b id="refUrl" style="font-size:12px;color:#38bdf8;word-break:break-all"></b><button class="btn btn-sm" onclick="cp(document.getElementById('refUrl').innerText)">Copy</button></div>
+      <div style="font-weight:bold;color:#f59e0b;margin:10px 0 6px">📜 የጨዋታ ታሪክ (History)</div>
+      <div id="hList" style="font-size:13px;color:#94a3b8">ገና አልተጫወቱም</div>
+    </div>
+
     <div class="card">
       <div style="font-weight:bold;color:#f59e0b;margin-bottom:10px">💳 ሂሳብ መሙያ (Telebirr / CBE)</div>
       <div class="p-box"><div><div style="font-size:12px;color:#94a3b8">Telebirr (ሳቅ በተራ ቢንጎ)</div><b style="color:#38bdf8">0930830854</b></div><button class="btn btn-sm" onclick="cp('0930830854')">Copy</button></div>
