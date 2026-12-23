@@ -682,3 +682,23 @@ def api_admin_deposit():
     data = request.json
     if int(data.get("uid", 0)) != ADMIN_ID:
         return jsonify({"msg": "ፈቃድ የለዎትም!"})
+    dep_id = int(data.get("id"))
+    action = data.get("action")
+    conn = sqlite3.connect("sak_betera.db")
+    c = conn.cursor()
+    c.execute("SELECT user_id, amount FROM deposits WHERE id = ? AND status = 'pending'", (dep_id,))
+    row = c.fetchone()
+    if not row:
+        conn.close()
+        return jsonify({"msg": "ቀድሞ ተስተናግዷል።"})
+    uid, amount = row
+    if action == "approve":
+        c.execute("UPDATE deposits SET status = 'approved' WHERE id = ?", (dep_id,))
+        c.execute("UPDATE users SET balance = balance + ? WHERE user_id = ?", (amount, uid))
+        msg = f"✅ {amount} ብር ጸድቆ ተጨምሯል!"
+    else:
+        c.execute("UPDATE deposits SET status = 'rejected' WHERE id = ?", (dep_id,))
+        msg = "❌ ውድቅ ተደርጓል።"
+    conn.commit()
+    conn.close()
+    return jsonify({"msg": msg})
