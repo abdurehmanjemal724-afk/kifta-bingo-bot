@@ -76,16 +76,13 @@ HTML_PAGE = f"""<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>ሳቅ በተራ - ቢንጎ</title>
-<title>ሳቅ በተራ - ቢንጎ</title>
-<script src="https://telegram.org"></script>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+<style><script src="https://telegram.org"/js/telegram-web-app.js"></script>
   * {{ box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }}
   body {{ background: #0f172a; color: #f8fafc; padding-bottom: 85px; user-select: none; }}
   .header {{ background: #1e293b; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }}
   .brand {{ font-size: 18px; font-weight: 900; color: #f59e0b; }}
   .bal {{ background: rgba(16,185,129,0.15); border: 1px solid #10b981; color: #10b981; padding: 6px 14px; border-radius: 20px; font-weight: bold; }}
-  .stats-bar {{ background: #020617; padding: 10px 12px; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; border-bottom: 1px solid #1e293b; font-size: 12px; }}
+  .stats-bar {{ background: #020617; padding: 10px 12px; display: grid; grid-template-columns: repeat(3, 1fr); text-/js/telegram-web-app.jsalign: center; border-bottom: 1px solid #1e293b; font-size: 12px; }}
   .stats-bar b {{ display: block; font-size: 15px; margin-top: 2px; }}
   .box {{ padding: 14px; max-width: 480px; margin: auto; }}
   .sec {{ display: none; }}
