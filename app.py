@@ -659,10 +659,10 @@ def api_win():
     c = conn.cursor()
     c.execute("UPDATE users SET balance = balance + ? WHERE user_id = ?", (prize, uid))
     conn.commit()
-    c.execute("SELECT balance FROM users WHERE user_id = ?", (uid,))
-    new_bal = c.fetchone()[0]
-    conn.close()
-    return jsonify({"ok": True, "balance": new_bal, "prize": prize})
+   c.execute("SELECT id, name, method, account, amount FROM withdraws WHERE status = 'pending'")
+    wds = [{"id": r[0], "name": r[1], "method": r[2], "account": r[3], "amount": r[4]} for r in c.fetchall()]
+    c.execute("SELECT user_id, name, balance FROM users")
+    usrs = [{"id": r[0], "name": r[1], "balance": r[2]} for r in c.fetchall()]
 
 @app.route("/api/admin/data", methods=["GET"])
 def api_admin_data():
