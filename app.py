@@ -9,7 +9,7 @@ from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
 
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "YOUR_BOT_TOKEN_HERE")
 ADMIN_ID = int(os.environ.get("ADMIN_ID", "7817612051"))
-WEBAPP_URL = "https://onrender.com"
+WEBAPP_URL = "https:kifta-bingo-bot.//onrender.com"
 
 TELEBIRR_NO = "0930830834"
 CBE_ACCOUNT = "1000712181722"
