@@ -76,7 +76,7 @@ HTML_PAGE = f"""<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>ሳቅ በተራ - ቢንጎ</title>
-<script src="https://telegram.org"></script>
+<script src="https://telegram.org/js/telegram-web-app.js></script>
 <style>
   * {{ box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }}
   body {{ background: #0f172a; color: #f8fafc; padding-bottom: 85px; user-select: none; }}
