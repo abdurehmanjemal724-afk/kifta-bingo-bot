@@ -673,7 +673,7 @@ def api_admin_data():
     c.execute("SELECT id, name, method, amount, ref_code FROM deposits WHERE status = 'pending'")
     deps = [{"id": r[0], "name": r[1], "method": r[2], "amount": r[3], "ref": r[4]} for r in c.fetch
     c.execute("SELECT user_id, name, balance FROM users")
-                wds = [{"id": r[0], "name": r[1], "method": r[2], "account": r[3], "amount": r[4]} for r in c.fetchall()]
+    wds=[{"id": r[0], "name": r[1], "method": r[2], "account": r[3], "amount": r[4]} for r in c.fetchall()]
     usrs = [{"id": r[0], "name": r[1], "balance": r[2]} for r in c.fetchall()]
     conn.close()
     return jsonify({"ok": True, "deposits": deps, "withdraws": wds, "users": usrs})
