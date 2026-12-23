@@ -123,7 +123,59 @@ body{background:#0f172a;color:#f8fafc;padding-bottom:80px;user-select:none}
       <button class="btn" onclick="wd()">ገንዘብ ወጪ አድርግ</button>
     </div>
   </div>
+<script>
+let uid=parseInt(localStorage.getItem('bingo_uid')||0),uname="ተጫዋች",taps=0;
+if(!uid){uid=Math.floor(100000+Math.random()*900000);localStorage.setItem('bingo_uid',uid)}
+document.getElementById('uName').innerText="ID: "+uid;
 
+let bal=0,sel=null,bet=10,called=[],lastSpk=null,autoM=true,vOn=true;
+
+function tapLogo(){taps++;if(taps>=5){taps=0;let p=prompt("የAdmin ሚስጥር ቁጥር ያስገቡ:");if(p==="7817612051"){uid=7817612051;localStorage.setItem('bingo_uid',uid);document.getElementById('admBtn').style.display='block';tab('admin',document.getElementById('admBtn'));ldAdm()}}}
+function setBet(b,el){bet=b;document.querySelectorAll('.bet-btn').forEach(x=>x.classList.remove('active'));el.classList.add('active')}
+function togA(){autoM=!autoM;const b=document.getElementById('aBtn');b.innerText=autoM?'🤖 አውቶማቲክ: ON':'🤖 አውቶማቲክ: OFF';b.classList.toggle('on',autoM)}
+function togV(){vOn=!vOn;const b=document.getElementById('vBtn');b.innerText=vOn?'🔊 ድምፅ: ON':'🔇 ድምፅ: OFF';b.classList.toggle('on',vOn)}
+function spk(L,n){if(!vOn||!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const m=new SpeechSynthesisUtterance(L+" "+n);m.rate=0.95;window.speechSynthesis.speak(m)}
+function cp(t){navigator.clipboard.writeText(t);alert("ኮፒ ተደርጓል: "+t)}
+function tab(id,el){document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav div').forEach(n=>n.classList.remove('active'));if(el)el.classList.add('active')}
+
+function syncU(){fetch('/api/user',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:uid,name:uname})}).then(r=>r.json()).then(d=>{bal=d.bal;document.getElementById('uBal').innerText=bal+' ብር';if(d.admin)document.getElementById('admBtn').style.display='block'})}
+syncU();
+
+const mb=document.getElementById('mBoard'),lets=['B','I','N','G','O'];
+for(let c=0;c<5;c++){let col=document.createElement('div');col.className='m-col';col.innerHTML=`<div class="m-head">${lets[c]}</div><div class="m-nums" id="mc-${c}"></div>`;mb.appendChild(col);let g=col.querySelector('.m-nums');for(let n=c*15+1;n<=(c+1)*15;n++){let cell=document.createElement('div');cell.className='m-cell';cell.id='mn-'+n;cell.innerText=n;g.appendChild(cell)}}
+
+const cg=document.getElementById('cGrid');
+for(let i=1;i<=100;i++){let d=document.createElement('div');d.className='c-num';d.id='c-'+i;d.innerText=i;d.onclick=()=>{if(d.classList.contains('taken'))return;document.querySelectorAll('.c-num').forEach(e=>e.classList.remove('sel'));d.classList.add('sel');sel=i;document.getElementById('cLbl').innerText='ካርቴላ #'+i};cg.appendChild(d)}
+
+setInterval(()=>{fetch('/api/state').then(r=>r.json()).then(st=>{
+  document.getElementById('tmr').innerText=`${String(Math.floor(st.countdown/60)).padStart(2,'0')}:${String(st.countdown%60).padStart(2,'0')}`;
+  document.getElementById('stT').innerText=st.taken.length;document.getElementById('stP').innerText=st.prize;document.getElementById('stC').innerText=st.called.length;
+  if(st.notice)document.getElementById('noticeBar').innerText="📢 "+st.notice;
+  document.getElementById('stTxt').innerText=st.status==='playing'?'🔴 ጨዋታው ተጀምሯል! ቁጥሮች እየተጠሩ ነው...':'ቀጣይ የ«ሳቅ በተራ» ጨዋታ ቀጠሮ';
+  const wb=document.getElementById('winBox');if(st.winner){wb.style.display='block';wb.innerText='🏆 አሸናፊ: '+st.winner+' ('+st.prize+' ብር)!'}else wb.style.display='none';
+  for(let i=1;i<=100;i++){let el=document.getElementById('c-'+i);if(st.taken.includes(i))el.classList.add('taken');else el.classList.remove('taken')}
+  for(let n=1;n<=75;n++){let mc=document.getElementById('mn-'+n);if(st.called.includes(n))mc.classList.add('lit');else mc.classList.remove('lit')}
+  called=st.called;
+  if(called.length>0){let last=called[called.length-1],L=last<=15?'B':last<=30?'I':last<=45?'N':last<=60?'G':'O';document.getElementById('ball').innerText=L+'-'+last;if(last!==lastSpk){lastSpk=last;spk(L,last)}if(autoM)document.querySelectorAll('.cell[data-num]').forEach(c=>{if(called.includes(parseInt(c.dataset.num)))c.classList.add('mark')})}else{document.getElementById('ball').innerText='--';lastSpk=null}
+})},1000);
+
+function dep(){let method=document.getElementById('pM').value,amt=parseInt(document.getElementById('pA').value),ref=document.getElementById('pR').value.trim();if(!amt||amt<10||!ref)return alert("ትክክለኛ መጠን እና ደረሰኝ ያስገቡ!");fetch('/api/deposit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:uid,name:uname,method,amt,ref})}).then(r=>r.json()).then(d=>{alert(d.msg);document.getElementById('pA').value='';document.getElementById('pR').value=''})}
+function wd(){let method=document.getElementById('wM').value,acc=document.getElementById('wAcc').value.trim(),amt=parseInt(document.getElementById('wAmt').value);if(!acc||!amt||amt<50)return alert("ትክክለኛ አካውንት እና ቢያንስ 50 ብር ያስገቡ!");fetch('/api/withdraw',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:uid,name:uname,method,acc,amt})}).then(r=>r.json()).then(d=>{alert(d.msg);if(d.ok){bal=d.bal;document.getElementById('uBal').innerText=bal+' ብር';document.getElementById('wAmt').value=''}})}
+
+function sendNotice(){let msg=document.getElementById('ntIn').value.trim();if(!msg)return;fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:uid,act:'notice',msg})}).then(r=>r.json()).then(d=>{alert(d.msg);document.getElementById('ntIn').value=''})}
+function ldAdm(){fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:uid,act:'load'})}).then(r=>r.json()).then(d=>{if(!d.ok)return;
+  document.getElementById('dList').innerHTML=d.deps.length?d.deps.map(x=>`<div class="row"><div><b>${x.name}</b> (${x.method})<br><span style="color:#10b981">${x.amt} ብር</span> • Ref: ${x.ref}</div><div><button class="btn btn-g btn-sm" onclick="admAct('dep_ok',${x.id})">✅</button></div></div>`).join(''):'የለም';
+  document.getElementById('wList').innerHTML=d.wds.length?d.wds.map(w=>`<div class="row"><div><b>${w.name}</b> (${w.method})<br>Acc: <b>${w.acc}</b> • <span style="color:#f59e0b">${w.amt} ብር</span></div><button class="btn btn-g btn-sm" onclick="admAct('wd_ok',${w.id})">✅ ተከፍሏል</button></div>`).join(''):'የለም';
+  document.getElementById('uList').innerHTML=d.usrs.map(x=>`<div class="row"><span>${x.name} (${x.uid})</span><b style="color:#10b981">${x.bal} ብር</b></div>`).join('')})}
+function admAct(act,id){fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:uid,act,id})}).then(r=>r.json()).then(d=>{alert(d.msg);ldAdm();syncU()})}
+function adm(act){let mins=parseInt(document.getElementById('mIn').value)||2;fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:uid,act,mins})}).then(r=>r.json()).then(d=>alert(d.msg))}
+
+function mkBoard(){const r=[[1,15],[16,30],[31,45],[46,60],[61,75]],cols=r.map(([a,b])=>{let n=[];while(n.length<5){let x=Math.floor(Math.random()*(b-a+1))+a;if(!n.includes(x))n.push(x)}return n}),bd=document.getElementById('board');bd.innerHTML='';for(let row=0;row<5;row++)for(let col=0;col<5;col++){let c=document.createElement('div');c.className='cell';if(row===2&&col===2){c.innerText='FREE';c.classList.add('free','mark')}else{let num=cols[col][row];c.innerText=num;c.dataset.num=num;c.onclick=()=>{if(called.includes(num))c.classList.toggle('mark');else alert('ቁጥር '+num+' ገና አልተጠራም!')}}bd.appendChild(c)}}
+function buy(){if(!sel)return alert('ካርቴላ ይምረጡ!');fetch('/api/buy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:uid,num:sel,bet:bet})}).then(r=>r.json()).then(d=>{if(!d.ok)return alert(d.msg);bal=d.bal;document.getElementById('uBal').innerText=bal+' ብር';document.getElementById('actC').innerText=sel;mkBoard()})}
+function win(){let cs=document.querySelectorAll('.cell:not(.free)');if(cs.length===24&&Array.from(cs).every(c=>c.classList.contains('mark'))){fetch('/api/win',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:uid,name:uname})}).then(r=>r.json()).then(d=>{if(!d.ok)return alert(d.msg);bal=d.bal;document.getElementById('uBal').innerText=bal+' ብር';alert('🎉 Full House አሸንፈዋል! '+d.prize+' ብር ተጨምሯል።')})}else alert('❌ Full House አልሞላም!')}
+</script>
+</body>
+</html>
   <!-- 3. ADMIN DASHBOARD -->
   <div id="admin" class="sec">
     <div class="card">
@@ -153,3 +205,56 @@ body{background:#0f172a;color:#f8fafc;padding-bottom:80px;user-select:none}
   <div onclick="tab('wallet',this)">💰 ሂሳብ/ወጪ</div>
   <div id="admBtn" style="display:none" onclick="tab('admin',this);ldAdm()">🛡️ Admin</div>
 </div>
+<script>
+let uid=parseInt(localStorage.getItem('bingo_uid')||0),uname="ተጫዋች",taps=0;
+if(!uid){uid=Math.floor(100000+Math.random()*900000);localStorage.setItem('bingo_uid',uid)}
+document.getElementById('uName').innerText="ID: "+uid;
+
+let bal=0,sel=null,bet=10,called=[],lastSpk=null,autoM=true,vOn=true;
+
+function tapLogo(){taps++;if(taps>=5){taps=0;let p=prompt("የAdmin ሚስጥር ቁጥር ያስገቡ:");if(p==="7817612051"){uid=7817612051;localStorage.setItem('bingo_uid',uid);document.getElementById('admBtn').style.display='block';tab('admin',document.getElementById('admBtn'));ldAdm()}}}
+function setBet(b,el){bet=b;document.querySelectorAll('.bet-btn').forEach(x=>x.classList.remove('active'));el.classList.add('active')}
+function togA(){autoM=!autoM;const b=document.getElementById('aBtn');b.innerText=autoM?'🤖 አውቶማቲክ: ON':'🤖 አውቶማቲክ: OFF';b.classList.toggle('on',autoM)}
+function togV(){vOn=!vOn;const b=document.getElementById('vBtn');b.innerText=vOn?'🔊 ድምፅ: ON':'🔇 ድምፅ: OFF';b.classList.toggle('on',vOn)}
+function spk(L,n){if(!vOn||!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const m=new SpeechSynthesisUtterance(L+" "+n);m.rate=0.95;window.speechSynthesis.speak(m)}
+function cp(t){navigator.clipboard.writeText(t);alert("ኮፒ ተደርጓል: "+t)}
+function tab(id,el){document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav div').forEach(n=>n.classList.remove('active'));if(el)el.classList.add('active')}
+
+function syncU(){fetch('/api/user',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:uid,name:uname})}).then(r=>r.json()).then(d=>{bal=d.bal;document.getElementById('uBal').innerText=bal+' ብር';if(d.admin)document.getElementById('admBtn').style.display='block'})}
+syncU();
+
+const mb=document.getElementById('mBoard'),lets=['B','I','N','G','O'];
+for(let c=0;c<5;c++){let col=document.createElement('div');col.className='m-col';col.innerHTML=`<div class="m-head">${lets[c]}</div><div class="m-nums" id="mc-${c}"></div>`;mb.appendChild(col);let g=col.querySelector('.m-nums');for(let n=c*15+1;n<=(c+1)*15;n++){let cell=document.createElement('div');cell.className='m-cell';cell.id='mn-'+n;cell.innerText=n;g.appendChild(cell)}}
+
+const cg=document.getElementById('cGrid');
+for(let i=1;i<=100;i++){let d=document.createElement('div');d.className='c-num';d.id='c-'+i;d.innerText=i;d.onclick=()=>{if(d.classList.contains('taken'))return;document.querySelectorAll('.c-num').forEach(e=>e.classList.remove('sel'));d.classList.add('sel');sel=i;document.getElementById('cLbl').innerText='ካርቴላ #'+i};cg.appendChild(d)}
+
+setInterval(()=>{fetch('/api/state').then(r=>r.json()).then(st=>{
+  document.getElementById('tmr').innerText=`${String(Math.floor(st.countdown/60)).padStart(2,'0')}:${String(st.countdown%60).padStart(2,'0')}`;
+  document.getElementById('stT').innerText=st.taken.length;document.getElementById('stP').innerText=st.prize;document.getElementById('stC').innerText=st.called.length;
+  if(st.notice)document.getElementById('noticeBar').innerText="📢 "+st.notice;
+  document.getElementById('stTxt').innerText=st.status==='playing'?'🔴 ጨዋታው ተጀምሯል! ቁጥሮች እየተጠሩ ነው...':'ቀጣይ የ«ሳቅ በተራ» ጨዋታ ቀጠሮ';
+  const wb=document.getElementById('winBox');if(st.winner){wb.style.display='block';wb.innerText='🏆 አሸናፊ: '+st.winner+' ('+st.prize+' ብር)!'}else wb.style.display='none';
+  for(let i=1;i<=100;i++){let el=document.getElementById('c-'+i);if(st.taken.includes(i))el.classList.add('taken');else el.classList.remove('taken')}
+  for(let n=1;n<=75;n++){let mc=document.getElementById('mn-'+n);if(st.called.includes(n))mc.classList.add('lit');else mc.classList.remove('lit')}
+  called=st.called;
+  if(called.length>0){let last=called[called.length-1],L=last<=15?'B':last<=30?'I':last<=45?'N':last<=60?'G':'O';document.getElementById('ball').innerText=L+'-'+last;if(last!==lastSpk){lastSpk=last;spk(L,last)}if(autoM)document.querySelectorAll('.cell[data-num]').forEach(c=>{if(called.includes(parseInt(c.dataset.num)))c.classList.add('mark')})}else{document.getElementById('ball').innerText='--';lastSpk=null}
+})},1000);
+
+function dep(){let method=document.getElementById('pM').value,amt=parseInt(document.getElementById('pA').value),ref=document.getElementById('pR').value.trim();if(!amt||amt<10||!ref)return alert("ትክክለኛ መጠን እና ደረሰኝ ያስገቡ!");fetch('/api/deposit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:uid,name:uname,method,amt,ref})}).then(r=>r.json()).then(d=>{alert(d.msg);document.getElementById('pA').value='';document.getElementById('pR').value=''})}
+function wd(){let method=document.getElementById('wM').value,acc=document.getElementById('wAcc').value.trim(),amt=parseInt(document.getElementById('wAmt').value);if(!acc||!amt||amt<50)return alert("ትክክለኛ አካውንት እና ቢያንስ 50 ብር ያስገቡ!");fetch('/api/withdraw',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:uid,name:uname,method,acc,amt})}).then(r=>r.json()).then(d=>{alert(d.msg);if(d.ok){bal=d.bal;document.getElementById('uBal').innerText=bal+' ብር';document.getElementById('wAmt').value=''}})}
+
+function sendNotice(){let msg=document.getElementById('ntIn').value.trim();if(!msg)return;fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:uid,act:'notice',msg})}).then(r=>r.json()).then(d=>{alert(d.msg);document.getElementById('ntIn').value=''})}
+function ldAdm(){fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:uid,act:'load'})}).then(r=>r.json()).then(d=>{if(!d.ok)return;
+  document.getElementById('dList').innerHTML=d.deps.length?d.deps.map(x=>`<div class="row"><div><b>${x.name}</b> (${x.method})<br><span style="color:#10b981">${x.amt} ብር</span> • Ref: ${x.ref}</div><div><button class="btn btn-g btn-sm" onclick="admAct('dep_ok',${x.id})">✅</button></div></div>`).join(''):'የለም';
+  document.getElementById('wList').innerHTML=d.wds.length?d.wds.map(w=>`<div class="row"><div><b>${w.name}</b> (${w.method})<br>Acc: <b>${w.acc}</b> • <span style="color:#f59e0b">${w.amt} ብር</span></div><button class="btn btn-g btn-sm" onclick="admAct('wd_ok',${w.id})">✅ ተከፍሏል</button></div>`).join(''):'የለም';
+  document.getElementById('uList').innerHTML=d.usrs.map(x=>`<div class="row"><span>${x.name} (${x.uid})</span><b style="color:#10b981">${x.bal} ብር</b></div>`).join('')})}
+function admAct(act,id){fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:uid,act,id})}).then(r=>r.json()).then(d=>{alert(d.msg);ldAdm();syncU()})}
+function adm(act){let mins=parseInt(document.getElementById('mIn').value)||2;fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:uid,act,mins})}).then(r=>r.json()).then(d=>alert(d.msg))}
+
+function mkBoard(){const r=[[1,15],[16,30],[31,45],[46,60],[61,75]],cols=r.map(([a,b])=>{let n=[];while(n.length<5){let x=Math.floor(Math.random()*(b-a+1))+a;if(!n.includes(x))n.push(x)}return n}),bd=document.getElementById('board');bd.innerHTML='';for(let row=0;row<5;row++)for(let col=0;col<5;col++){let c=document.createElement('div');c.className='cell';if(row===2&&col===2){c.innerText='FREE';c.classList.add('free','mark')}else{let num=cols[col][row];c.innerText=num;c.dataset.num=num;c.onclick=()=>{if(called.includes(num))c.classList.toggle('mark');else alert('ቁጥር '+num+' ገና አልተጠራም!')}}bd.appendChild(c)}}
+function buy(){if(!sel)return alert('ካርቴላ ይምረጡ!');fetch('/api/buy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:uid,num:sel,bet:bet})}).then(r=>r.json()).then(d=>{if(!d.ok)return alert(d.msg);bal=d.bal;document.getElementById('uBal').innerText=bal+' ብር';document.getElementById('actC').innerText=sel;mkBoard()})}
+function win(){let cs=document.querySelectorAll('.cell:not(.free)');if(cs.length===24&&Array.from(cs).every(c=>c.classList.contains('mark'))){fetch('/api/win',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:uid,name:uname})}).then(r=>r.json()).then(d=>{if(!d.ok)return alert(d.msg);bal=d.bal;document.getElementById('uBal').innerText=bal+' ብር';alert('🎉 Full House አሸንፈዋል! '+d.prize+' ብር ተጨምሯል።')})}else alert('❌ Full House አልሞላም!')}
+</script>
+</body>
+</html>
