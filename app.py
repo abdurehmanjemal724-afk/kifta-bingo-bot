@@ -12,30 +12,31 @@ bot = telebot.TeleBot(BOT_TOKEN, threaded=False)
 
 def db():
     conn = sqlite3.connect("sak_betera.db")
-    conn.execute("CREATE TABLE IF NOT EXISTS users (uid INTEGER PRIMARY KEY, name TEXT, bal INTEGER DEFAULT 20)")
+    conn.execute("CREATE TABLE IF NOT EXISTS users (uid INTEGER PRIMARY KEY, name TEXT, bal INTEGER DEFAULT 20, ref_by INTEGER DEFAULT 0)")
     conn.execute("CREATE TABLE IF NOT EXISTS deps (id INTEGER PRIMARY KEY AUTOINCREMENT, uid INTEGER, name TEXT, method TEXT, amt INTEGER, ref TEXT, st TEXT DEFAULT 'pending')")
     conn.execute("CREATE TABLE IF NOT EXISTS wds (id INTEGER PRIMARY KEY AUTOINCREMENT, uid INTEGER, name TEXT, method TEXT, acc TEXT, amt INTEGER, st TEXT DEFAULT 'pending')")
+    conn.execute("CREATE TABLE IF NOT EXISTS hist (id INTEGER PRIMARY KEY AUTOINCREMENT, uid INTEGER, room INTEGER, res TEXT, amt INTEGER)")
     conn.commit()
     return conn
 
 db().close()
 
-state = {"status": "waiting", "countdown": 120, "called": [], "taken": [], "winner": None, "prize": 0, "pool": 0, "notice": "እንኳን ወደ ሳቅ በተራ ቢንጎ በደህና መጡ!"}
+rooms = {b: {"status": "waiting", "countdown": 120, "called": [], "taken": [], "winner": None, "prize": 0, "pool": 0} for b in (10, 20, 50, 100)}
+shared = {"notice": "እንኳን ወደ ሳቅ በተራ ቢንጎ በደህና መጡ!", "bot_user": "kifta_bingo_2026_bot"}
 
 def loop():
     t = 0
     while True:
         time.sleep(1)
-        if state["status"] == "waiting":
-            if state["countdown"] > 0: state["countdown"] -= 1
-            elif state["taken"]: state["status"] = "playing"
-        elif state["status"] == "playing":
-            t += 1
-            if t >= 4:
-                t = 0
-                rem = [n for n in range(1, 76) if n not in state["called"]]
-                if rem: state["called"].append(random.choice(rem))
-                else: state["status"] = "ended"
+        t += 1
+        for b, r in rooms.items():
+            if r["status"] == "waiting":
+                if r["countdown"] > 0: r["countdown"] -= 1
+                elif r["taken"]: r["status"] = "playing"
+            elif r["status"] == "playing" and t % 4 == 0:
+                rem = [n for n in range(1, 76) if n not in r["called"]]
+                if rem: r["called"].append(random.choice(rem))
+                else: r["status"] = "ended"
 
 threading.Thread(target=loop, daemon=True).start()
 
@@ -45,39 +46,48 @@ def index():
 
 @app.route("/api/state")
 def get_state():
-    return jsonify(state)
+    b = int(request.args.get("bet", 10))
+    if b not in rooms: b = 10
+    data = dict(rooms[b])
+    data.update(shared)
+    return jsonify(data)
 
 @app.route("/api/user", methods=["POST"])
 def user_info():
     d = request.json
-    uid, name = int(d.get("uid", 0)), d.get("name", "ተጫዋች")
+    uid, name, ref = int(d.get("uid", 0)), d.get("name", "ተጫዋች"), int(d.get("ref", 0))
     c = db()
     row = c.execute("SELECT bal FROM users WHERE uid=?", (uid,)).fetchone()
     if not row:
-        c.execute("INSERT INTO users VALUES (?, ?, 20)", (uid, name))
+        c.execute("INSERT INTO users VALUES (?, ?, 20, ?)", (uid, name, ref))
+        if ref and ref != uid:
+            c.execute("UPDATE users SET bal=bal+5 WHERE uid=?", (ref,))
         c.commit()
         bal = 20
     else: bal = row[0]
+    hs = [dict(zip(["room","res","amt"], r)) for r in c.execute("SELECT room,res,amt FROM hist WHERE uid=? ORDER BY id DESC LIMIT 15", (uid,))]
     c.close()
-    return jsonify({"bal": bal, "admin": uid == ADMIN_ID})
+    return jsonify({"bal": bal, "admin": uid == ADMIN_ID, "hist": hs, "bot": shared["bot_user"]})
 
 @app.route("/api/buy", methods=["POST"])
 def buy():
     d = request.json
-    uid, num, bet = int(d["uid"]), int(d["num"]), int(d.get("bet", 10))
-    if num in state["taken"]: return jsonify({"ok": False, "msg": "ይህ ካርቴላ ተይዟል!"})
+    uid, num, b = int(d["uid"]), int(d["num"]), int(d.get("bet", 10))
+    r = rooms[b]
+    if num in r["taken"]: return jsonify({"ok": False, "msg": "ይህ ካርቴላ ተይዟል!"})
     c = db()
     row = c.execute("SELECT bal FROM users WHERE uid=?", (uid,)).fetchone()
-    if not row or row[0] < bet:
+    if not row or row[0] < b:
         c.close()
         return jsonify({"ok": False, "msg": "በቂ ሂሳብ የለዎትም!"})
-    nb = row[0] - bet
+    nb = row[0] - b
     c.execute("UPDATE users SET bal=? WHERE uid=?", (nb, uid))
+    c.execute("INSERT INTO hist (uid, room, res, amt) VALUES (?, ?, 'ተጫውቷል', ?)", (uid, b, -b))
     c.commit()
     c.close()
-    state["taken"].append(num)
-    state["pool"] += bet
-    state["prize"] = int(state["pool"] * 0.80)
+    r["taken"].append(num)
+    r["pool"] += b
+    r["prize"] = int(r["pool"] * 0.80)
     return jsonify({"ok": True, "bal": nb})
 
 @app.route("/api/deposit", methods=["POST"])
@@ -112,20 +122,23 @@ def withdraw():
 @app.route("/api/win", methods=["POST"])
 def win():
     d = request.json
-    if state["winner"]: return jsonify({"ok": False, "msg": f"በ {state['winner']} ተሸንፏል!"})
-    state["winner"], state["status"] = d["name"], "ended"
+    b = int(d.get("bet", 10))
+    r = rooms[b]
+    if r["winner"]: return jsonify({"ok": False, "msg": f"በ {r['winner']} ተሸንፏል!"})
+    r["winner"], r["status"] = d["name"], "ended"
     c = db()
-    c.execute("UPDATE users SET bal=bal+? WHERE uid=?", (state["prize"], int(d["uid"])))
+    c.execute("UPDATE users SET bal=bal+? WHERE uid=?", (r["prize"], int(d["uid"])))
+    c.execute("INSERT INTO hist (uid, room, res, amt) VALUES (?, ?, '🏆 አሸንፏል', ?)", (int(d["uid"]), b, r["prize"]))
     c.commit()
     nb = c.execute("SELECT bal FROM users WHERE uid=?", (int(d["uid"]),)).fetchone()[0]
     c.close()
-    return jsonify({"ok": True, "bal": nb, "prize": state["prize"]})
+    return jsonify({"ok": True, "bal": nb, "prize": r["prize"]})
 
 @app.route("/api/admin", methods=["POST"])
 def admin_api():
     d = request.json
-    if int(d.get("uid", 0)) != ADMIN_ID: return jsonify({"ok": False, "msg": "ፈቃድ የለዎትም!"})
-    act = d.get("act")
+    if int(d.get("uid", 0)) != ADMIN_ID: return jsonify({"ok": False})
+    act, b = d.get("act"), int(d.get("bet", 10))
     c = db()
     if act == "load":
         deps = [dict(zip(["id","name","method","amt","ref"], r)) for r in c.execute("SELECT id,name,method,amt,ref FROM deps WHERE st='pending'")]
@@ -142,10 +155,11 @@ def admin_api():
     elif act == "wd_ok":
         c.execute("UPDATE wds SET st='paid' WHERE id=?", (int(d["id"]),))
         c.commit()
-    elif act == "start": state["status"] = "playing"
-    elif act == "reset": state.update({"status": "waiting", "countdown": 120, "called": [], "taken": [], "winner": None, "prize": 0, "pool": 0})
-    elif act == "timer": state["countdown"] = int(d.get("mins", 2)) * 60
-    elif act == "notice": state["notice"] = d.get("msg", "")
+    elif act == "start": rooms[b]["status"] = "playing"
+    elif act == "reset": rooms[b].update({"status": "waiting", "countdown": 120, "called": [], "taken": [], "winner": None, "prize": 0, "pool": 0})
+    elif act == "timer": rooms[b]["countdown"] = int(d.get("mins", 2)) * 60
+    elif act == "notice": shared["notice"] = d.get("msg", "")
+    elif act == "bot_user": shared["bot_user"] = d.get("msg", "").replace("@", "")
     c.close()
     return jsonify({"ok": True, "msg": "✅ ተከናውኗል!"})
 
@@ -156,7 +170,9 @@ def webhook():
 
 @bot.message_handler(commands=["start"])
 def start(m):
-    mk = InlineKeyboardMarkup().add(InlineKeyboardButton("🎉 ሳቅ በተራ ቢንጎ ክፈት", web_app=WebAppInfo(url=WEBAPP_URL)))
+    parts = m.text.split()
+    ref = parts[1] if len(parts) > 1 and parts[1].isdigit() else "0"
+    mk = InlineKeyboardMarkup().add(InlineKeyboardButton("🎉 ሳቅ በተራ ቢንጎ ክፈት", web_app=WebAppInfo(url=f"{WEBAPP_URL}?ref={ref}")))
     bot.send_message(m.chat.id, "ወደ **ሳቅ በተራ ቢንጎ** እንኳን በደህና መጡ! 👇", parse_mode="Markdown", reply_markup=mk)
 
 with app.app_context():
