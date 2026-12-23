@@ -1,7 +1,155 @@
-<div id="noticeBar" style="background:#1e293b;color:#f59e0b;padding:10px;border-radius:10px;margin-bottom:10px;text-align:center"></div>
-<div style="display:flex;gap:6px;margin-bottom:10px">
-  <button class="btn btn-sm" onclick="setBet(10)">10 ብር</button>
-  <button class="btn btn-sm" onclick="setBet(20)">20 ብር</button>
-  <button class="btn btn-sm" onclick="setBet(50)">50 ብር</button>
-  <button class="btn btn-sm" onclick="setBet(100)">100 ብር</button>
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>ሳቅ በተራ - ቢንጎ</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:#0f172a;color:#f8fafc;padding-bottom:80px;user-select:none}
+.header{background:#1e293b;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155}
+.brand{font-size:18px;font-weight:900;color:#f59e0b;cursor:pointer}
+.bal{background:rgba(16,185,129,.15);border:1px solid #10b981;color:#10b981;padding:6px 14px;border-radius:20px;font-weight:bold}
+.stats{background:#020617;padding:10px;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;border-bottom:1px solid #1e293b;font-size:12px}
+.stats b{display:block;font-size:15px;margin-top:2px}
+.box{padding:14px;max-width:480px;margin:auto}
+.sec{display:none}.sec.active{display:block}
+.notice{background:#1e293b;border:1px solid #f59e0b;color:#f59e0b;padding:10px;border-radius:10px;margin-bottom:12px;text-align:center;font-size:13px;font-weight:bold}
+.hero{background:linear-gradient(135deg,#f59e0b,#b45309);border-radius:16px;padding:14px;text-align:center;margin-bottom:12px}
+.timer{background:rgba(0,0,0,.3);display:inline-block;padding:4px 16px;border-radius:12px;font-size:24px;font-weight:900;margin:4px 0}
+.win-box{background:linear-gradient(135deg,#10b981,#047857);padding:12px;border-radius:12px;text-align:center;margin-bottom:12px;font-weight:bold;display:none}
+.card{background:#1e293b;border-radius:14px;padding:14px;margin-bottom:12px;border:1px solid #334155}
+.btn{width:100%;padding:12px;border:none;border-radius:12px;font-size:15px;font-weight:bold;cursor:pointer;background:#f59e0b;color:#000}
+.btn-g{background:#10b981;color:#fff}.btn-r{background:#ef4444;color:#fff}.btn-sm{width:auto;padding:6px 12px;font-size:13px;border-radius:8px}
+.bet-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.bet-btn{background:#334155;color:#fff;border:1px solid #475569;padding:8px 0;border-radius:8px;font-weight:bold;cursor:pointer}
+.bet-btn.active{background:#f59e0b;color:#000;border-color:#f59e0b}
+.c-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;max-height:220px;overflow-y:auto;margin-top:8px}
+.c-num{background:#334155;padding:10px 0;text-align:center;border-radius:8px;font-weight:bold;cursor:pointer}
+.c-num.sel{background:#f59e0b;color:#000}
+.c-num.taken{background:#ef4444;color:#fff;cursor:not-allowed}
+.m-wrap{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px}
+.m-col{background:#0f172a;border-radius:8px;padding:4px}
+.m-head{text-align:center;font-weight:900;color:#38bdf8;font-size:13px;border-bottom:1px solid #1e293b;margin-bottom:4px}
+.m-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.m-cell{font-size:10px;text-align:center;padding:3px 0;border-radius:4px;color:#64748b;background:#1e293b}
+.m-cell.lit{background:#f59e0b;color:#000;font-weight:900}
+.b-head,.b-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center}
+.b-head{font-weight:900;font-size:20px;color:#f59e0b;margin-bottom:6px}
+.cell{aspect-ratio:1;background:#334155;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:bold;cursor:pointer}
+.cell.mark{background:#10b981;color:#fff}.cell.free{background:#f59e0b;color:#000;font-size:12px}
+.ball{width:54px;height:54px;border-radius:50%;background:#10b981;color:#fff;font-size:19px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:4px auto}
+.tog{display:flex;justify-content:space-between;margin-top:8px}
+.t-btn{background:#334155;color:#fff;border:none;padding:6px 12px;border-radius:20px;font-weight:bold;cursor:pointer}.t-btn.on{background:#10b981}
+.inp{width:100%;padding:11px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff;margin-bottom:8px;font-size:14px}
+.p-box{background:#0f172a;padding:10px;border-radius:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;border:1px solid #334155}
+.row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #334155;font-size:13px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#1e293b;border-top:1px solid #334155;display:flex;padding:10px 0;z-index:99}
+.nav div{flex:1;text-align:center;font-size:12px;color:#94a3b8;cursor:pointer}.nav div.active{color:#f59e0b;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="header">
+  <div><div class="brand" onclick="tapLogo()">🎉 ሳቅ በተራ ቢንጎ</div><div style="font-size:11px;color:#94a3b8" id="uName">ተጫዋች</div></div>
+  <div class="bal" id="uBal">0 ብር</div>
+</div>
+<div class="stats">
+  <div>ተጫዋቾች/ካርቴላ<b style="color:#38bdf8"><span id="stT">0</span>/100</b></div>
+  <div>ደራሽ (80%)<b style="color:#f59e0b"><span id="stP">0</span> ብር</b></div>
+  <div>የተጠሩ ቁጥሮች<b style="color:#10b981"><span id="stC">0</span>/75</b></div>
+</div>
+<div class="box">
+  <div id="noticeBar" class="notice">እንኳን ወደ ሳቅ በተራ ቢንጎ በደህና መጡ!</div>
+  <div id="winBox" class="win-box"></div>
+
+  <!-- 1. HOME (CARTELA + LIVE CALL + BOARD ALL ON ONE SCREEN) -->
+  <div id="home" class="sec active">
+    <div class="hero">
+      <div id="stTxt" style="font-size:13px">ቀጣይ የ«ሳቅ በተራ» ጨዋታ ቀጠሮ</div>
+      <div class="timer" id="tmr">02:00</div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:12px;color:#94a3b8;margin-bottom:6px">የመወራረጃ መጠን ይምረጡ (ብር)፦</div>
+      <div class="bet-row">
+        <button class="bet-btn active" onclick="setBet(10,this)">10 ብር</button>
+        <button class="bet-btn" onclick="setBet(20,this)">20 ብር</button>
+        <button class="bet-btn" onclick="setBet(50,this)">50 ብር</button>
+        <button class="bet-btn" onclick="setBet(100,this)">100 ብር</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-weight:bold;color:#f59e0b;font-size:14px">
+        <span>ካርቴላ ይምረጡ (ቀይ = ተይዟል)</span>
+        <span id="cLbl" style="color:#10b981">አልተመረጠም</span>
+      </div>
+      <div class="c-grid" id="cGrid"></div>
+      <button class="btn" style="margin-top:10px" onclick="buy()">ካርቴላውን ግዛና ጀምር</button>
+    </div>
+
+    <!-- LIVE CALLED NUMBERS & PLAYER BOARD BELOW CARTELA -->
+    <div class="card" style="padding:12px">
+      <div style="text-align:center;font-size:12px;color:#94a3b8">የቀጥታ ቁጥር ጥሪ (1–75)</div>
+      <div class="ball" id="ball">--</div>
+      <div class="m-wrap" id="mBoard"></div>
+      <div class="tog">
+        <button id="aBtn" class="t-btn on" onclick="togA()">🤖 አውቶማቲክ: ON</button>
+        <button id="vBtn" class="t-btn on" onclick="togV()">🔊 ድምፅ: ON</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="margin-bottom:8px;font-weight:bold;color:#f59e0b">የእርስዎ ካርቴላ #<span id="actC">-</span> (Full House)</div>
+      <div class="b-head"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>
+      <div class="b-grid" id="board"></div>
+      <button class="btn btn-g" style="margin-top:10px" onclick="win()">🎉 ሳቅ በተራ! (BINGO - Full House)</button>
+    </div>
+  </div>
+
+  <!-- 2. WALLET (TELEBIRR & CBE) -->
+  <div id="wallet" class="sec">
+    <div class="card">
+      <div style="font-weight:bold;color:#f59e0b;margin-bottom:10px">💳 ሂሳብ መሙያ (Telebirr / CBE)</div>
+      <div class="p-box"><div><div style="font-size:12px;color:#94a3b8">Telebirr (ሳቅ በተራ ቢንጎ)</div><b style="color:#38bdf8">0930830854</b></div><button class="btn btn-sm" onclick="cp('0930830854')">Copy</button></div>
+      <div class="p-box"><div><div style="font-size:12px;color:#94a3b8">CBE ባንክ (ሳቅ በተራ ቢንጎ)</div><b style="color:#a78bfa">1000712181722</b></div><button class="btn btn-sm" onclick="cp('1000712181722')">Copy</button></div>
+      <select id="pM" class="inp"><option value="Telebirr">በ Telebirr ከፍያለሁ</option><option value="CBE">በ CBE ባንክ ከፍያለሁ</option></select>
+      <input type="number" id="pA" class="inp" placeholder="የከፈሉት ብር መጠን (ለምሳሌ 50)">
+      <input type="text" id="pR" class="inp" placeholder="የደረሰኝ ቁጥር (Transaction ID)">
+      <button class="btn btn-g" onclick="dep()">ደረሰኝ ላክ</button>
+    </div>
+    <div class="card">
+      <div style="font-weight:bold;color:#f59e0b;margin-bottom:10px">💸 ገንዘብ ማውጫ (Withdraw)</div>
+      <select id="wM" class="inp"><option value="Telebirr">በ Telebirr ይላክልኝ</option><option value="CBE">በ CBE ባንክ ይላክልኝ</option></select>
+      <input type="text" id="wAcc" class="inp" placeholder="የእርስዎ ስልክ ቁጥር ወይም CBE አካውንት">
+      <input type="number" id="wAmt" class="inp" placeholder="ማውጣት የሚፈልጉት ብር (ቢያንስ 50 ብር)">
+      <button class="btn" onclick="wd()">ገንዘብ ወጪ አድርግ</button>
+    </div>
+  </div>
+
+  <!-- 3. ADMIN DASHBOARD -->
+  <div id="admin" class="sec">
+    <div class="card">
+      <div style="font-weight:bold;color:#f59e0b;margin-bottom:8px">📢 ለደንበኞች ማስታወቂያ / ይቅርታ መጻፊያ</div>
+      <input type="text" id="ntIn" class="inp" placeholder="መልዕክትዎን እዚህ ይጻፉ...">
+      <button class="btn" onclick="sendNotice()">ማስታወቂያውን ልጠፍ</button>
+    </div>
+    <div class="card">
+      <div style="font-weight:bold;color:#f59e0b;margin-bottom:10px">⚙️ የጨዋታ መቆጣጠሪያ</div>
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <button class="btn btn-g" onclick="adm('start')">ጨዋታ አስጀምር</button>
+        <button class="btn btn-r" onclick="adm('reset')">አዲስ ዙር</button>
+      </div>
+      <div style="display:flex;gap:8px">
+        <input type="number" id="mIn" placeholder="ደቂቃ" style="flex:1;padding:10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff">
+        <button class="btn" style="width:auto;padding:10px 16px" onclick="adm('timer')">ሰዓት ሙላ</button>
+      </div>
+    </div>
+    <div class="card"><div style="font-weight:bold;color:#f59e0b;margin-bottom:8px">📥 Deposit ጥያቄዎች</div><div id="dList" style="font-size:13px"></div></div>
+    <div class="card"><div style="font-weight:bold;color:#f59e0b;margin-bottom:8px">📤 Withdraw ጥያቄዎች</div><div id="wList" style="font-size:13px"></div></div>
+    <div class="card"><div style="font-weight:bold;color:#f59e0b;margin-bottom:8px">👥 ተጫዋቾች</div><div id="uList" style="font-size:13px"></div></div>
+  </div>
+</div>
+
+<div class="nav">
+  <div class="active" onclick="tab('home',this)">🏠 ዋና ገጽ</div>
+  <div onclick="tab('wallet',this)">💰 ሂሳብ/ወጪ</div>
+  <div id="admBtn" style="display:none" onclick="tab('admin',this);ldAdm()">🛡️ Admin</div>
 </div>
