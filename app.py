@@ -5,7 +5,7 @@ from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
 
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "YOUR_BOT_TOKEN_HERE")
 ADMIN_ID = int(os.environ.get("ADMIN_ID", "7817612051"))
-WEBAPP_URL = "https://kifta-bingo-bot.onrender.com"
+WEBAPP_URL = "https://onrender.com"
 
 app = Flask(__name__)
 bot = telebot.TeleBot(BOT_TOKEN, threaded=False)
@@ -20,7 +20,7 @@ def db():
 
 db().close()
 
-state = {"status": "waiting", "countdown": 120, "called": [], "taken": [], "winner": None, "prize": 0}
+state = {"status": "waiting", "countdown": 120, "called": [], "taken": [], "winner": None, "prize": 0, "pool": 0, "notice": "እንኳን ወደ ሳቅ በተራ ቢንጎ በደህና መጡ!"}
 
 def loop():
     t = 0
@@ -64,19 +64,20 @@ def user_info():
 @app.route("/api/buy", methods=["POST"])
 def buy():
     d = request.json
-    uid, num = int(d["uid"]), int(d["num"])
+    uid, num, bet = int(d["uid"]), int(d["num"]), int(d.get("bet", 10))
     if num in state["taken"]: return jsonify({"ok": False, "msg": "ይህ ካርቴላ ተይዟል!"})
     c = db()
     row = c.execute("SELECT bal FROM users WHERE uid=?", (uid,)).fetchone()
-    if not row or row[0] < 10:
+    if not row or row[0] < bet:
         c.close()
         return jsonify({"ok": False, "msg": "በቂ ሂሳብ የለዎትም!"})
-    nb = row[0] - 10
+    nb = row[0] - bet
     c.execute("UPDATE users SET bal=? WHERE uid=?", (nb, uid))
     c.commit()
     c.close()
     state["taken"].append(num)
-    state["prize"] = int(len(state["taken"]) * 10 * 0.80)
+    state["pool"] += bet
+    state["prize"] = int(state["pool"] * 0.80)
     return jsonify({"ok": True, "bal": nb})
 
 @app.route("/api/deposit", methods=["POST"])
@@ -123,7 +124,7 @@ def win():
 @app.route("/api/admin", methods=["POST"])
 def admin_api():
     d = request.json
-    if int(d.get("uid", 0)) != ADMIN_ID: return jsonify({"ok": False})
+    if int(d.get("uid", 0)) != ADMIN_ID: return jsonify({"ok": False, "msg": "ፈቃድ የለዎትም!"})
     act = d.get("act")
     c = db()
     if act == "load":
@@ -142,8 +143,9 @@ def admin_api():
         c.execute("UPDATE wds SET st='paid' WHERE id=?", (int(d["id"]),))
         c.commit()
     elif act == "start": state["status"] = "playing"
-    elif act == "reset": state.update({"status": "waiting", "countdown": 120, "called": [], "taken": [], "winner": None, "prize": 0})
+    elif act == "reset": state.update({"status": "waiting", "countdown": 120, "called": [], "taken": [], "winner": None, "prize": 0, "pool": 0})
     elif act == "timer": state["countdown"] = int(d.get("mins", 2)) * 60
+    elif act == "notice": state["notice"] = d.get("msg", "")
     c.close()
     return jsonify({"ok": True, "msg": "✅ ተከናውኗል!"})
 
