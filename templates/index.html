@@ -3,8 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script src="https://telegram.org"></script>
-<script src="https://telegram.org"></script>
+<script src="https://telegram.org/js/telegram-web-app.js<</script>
 <title>ሳቅ በተራ - ቢንጎ</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
@@ -45,3 +44,85 @@ body{background:#0f172a;color:#f8fafc;padding-bottom:85px;user-select:none}
 .nav div{flex:1;text-align:center;font-size:12px;color:#94a3b8;cursor:pointer}.nav div.active{color:#f59e0b;font-weight:bold}
 </style>
 </head>
+<body>
+<div class="header">
+  <div><div class="brand">🎉 ሳቅ በተራ ቢንጎ</div><div style="font-size:11px;color:#94a3b8" id="uName">ተጫዋች</div></div>
+  <div class="bal" id="uBal">0 ብር</div>
+</div>
+<div class="stats">
+  <div>ተጫዋቾች/ካርቴላ<b style="color:#38bdf8"><span id="stT">0</span>/100</b></div>
+  <div>ደራሽ (80%)<b style="color:#f59e0b"><span id="stP">0</span> ብር</b></div>
+  <div>የተጠሩ ቁጥሮች<b style="color:#10b981"><span id="stC">0</span>/75</b></div>
+</div>
+<div class="box">
+  <div id="winBox" class="win-box"></div>
+  <div id="home" class="sec active">
+    <div class="hero">
+      <div id="stTxt">ቀጣይ የ«ሳቅ በተራ» ጨዋታ ቀጠሮ</div>
+      <div class="timer" id="tmr">02:00</div>
+      <div style="font-size:12px">የካርቴላ ዋጋ: <b>10 ብር</b> (80% ለአሸናፊ)</div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;font-weight:bold;color:#f59e0b"><span>ካርቴላ ይምረጡ (1–100)</span><span id="cLbl" style="color:#10b981">አልተመረጠም</span></div>
+      <div class="c-grid" id="cGrid"></div>
+      <button class="btn" style="margin-top:12px" onclick="buy()">ካርቴላውን ግዛና ጨዋታውን ተቀላቀል</button>
+    </div>
+  </div>
+  <div id="wallet" class="sec">
+    <div class="card">
+      <div style="font-weight:bold;color:#f59e0b;margin-bottom:10px">💳 ሂሳብ መሙያ (Telebirr / CBE)</div>
+      <div class="p-box"><div><div style="font-size:12px;color:#94a3b8">Telebirr (ሳቅ በተራ ቢንጎ)</div><b style="color:#38bdf8">0930830834</b></div><button class="btn btn-sm" onclick="cp('0930830834')">Copy</button></div>
+      <div class="p-box"><div><div style="font-size:12px;color:#94a3b8">CBE ባንክ (ሳቅ በተራ ቢንጎ)</div><b style="color:#a78bfa">1000712181722</b></div><button class="btn btn-sm" onclick="cp('1000712181722')">Copy</button></div>
+      <select id="pM" class="inp"><option value="Telebirr">በ Telebirr ከፍያለሁ</option><option value="CBE">በ CBE ባንክ ከፍያለሁ</option></select>
+      <input type="number" id="pA" class="inp" placeholder="የከፈሉት ብር መጠን (ለምሳሌ 50)">
+      <input type="text" id="pR" class="inp" placeholder="የደረሰኝ ቁጥር (Transaction ID)">
+      <button class="btn btn-g" onclick="dep()">ደረሰኝ ላክ</button>
+    </div>
+    <div class="card">
+      <div style="font-weight:bold;color:#f59e0b;margin-bottom:10px">💸 ገንዘብ ማውጫ (Withdraw)</div>
+      <select id="wM" class="inp"><option value="Telebirr">በ Telebirr ይላክልኝ</option><option value="CBE">በ CBE ባንክ ይላክልኝ</option></select>
+      <input type="text" id="wAcc" class="inp" placeholder="የእርስዎ ስልክ ቁጥር ወይም CBE አካውንት">
+      <input type="number" id="wAmt" class="inp" placeholder="ማውጣት የሚፈልጉት ብር (ቢያንስ 50 ብር)">
+      <button class="btn" onclick="wd()">ገንዘብ ወጪ አድርግ</button>
+    </div>
+  </div>
+  <div id="game" class="sec">
+    <div class="card" style="padding:12px">
+      <div style="text-align:center;font-size:12px;color:#94a3b8">የቀጥታ ቁጥር ጥሪ</div>
+      <div class="ball" id="ball">--</div>
+      <div class="m-wrap" id="mBoard"></div>
+      <div class="tog">
+        <button id="aBtn" class="t-btn on" onclick="togA()">🤖 አውቶማቲክ: ON</button>
+        <button id="vBtn" class="t-btn on" onclick="togV()">🔊 ድምፅ: ON</button>
+      </div>
+    </div>
+    <div class="card">
+      <div style="margin-bottom:8px;font-weight:bold;color:#f59e0b">የእርስዎ ካርቴላ #<span id="actC">-</span> (Full House)</div>
+      <div class="b-head"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>
+      <div class="b-grid" id="board"></div>
+      <button class="btn btn-g" style="margin-top:12px" onclick="win()">🎉 ሳቅ በተራ! (BINGO - Full House)</button>
+    </div>
+  </div>
+  <div id="admin" class="sec">
+    <div class="card">
+      <div style="font-weight:bold;color:#f59e0b;margin-bottom:10px">⚙️ የጨዋታ መቆጣጠሪያ</div>
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <button class="btn btn-g" onclick="adm('start')">ጨዋታ አስጀምር</button>
+        <button class="btn btn-r" onclick="adm('reset')">አዲስ ዙር</button>
+      </div>
+      <div style="display:flex;gap:8px">
+        <input type="number" id="mIn" placeholder="ደቂቃ" style="flex:1;padding:10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff">
+        <button class="btn" style="width:auto;padding:10px 16px" onclick="adm('timer')">ሰዓት ሙላ</button>
+      </div>
+    </div>
+    <div class="card"><div style="font-weight:bold;color:#f59e0b;margin-bottom:8px">📥 Deposit ጥያቄዎች</div><div id="dList" style="font-size:13px"></div></div>
+    <div class="card"><div style="font-weight:bold;color:#f59e0b;margin-bottom:8px">📤 Withdraw ጥያቄዎች</div><div id="wList" style="font-size:13px"></div></div>
+    <div class="card"><div style="font-weight:bold;color:#f59e0b;margin-bottom:8px">👥 ተጫዋቾች</div><div id="uList" style="font-size:13px"></div></div>
+  </div>
+</div>
+<div class="nav">
+  <div class="active" onclick="tab('home',this)">🏠 ዋና ገጽ</div>
+  <div onclick="tab('wallet',this)">💰 ሂሳብ/ወጪ</div>
+  <div onclick="tab('game',this)">🎱 መጫወቻ</div>
+  <div id="admBtn" style="display:none" onclick="tab('admin',this);ldAdm()">🛡️ Admin</div>
+</div>
