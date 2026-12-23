@@ -673,96 +673,12 @@ def api_admin_data():
     c.execute("SELECT id, name, method, amount, ref_code FROM deposits WHERE status = 'pending'")
     deps = [{"id": r[0], "name": r[1], "method": r[2], "amount": r[3], "ref": r[4]} for r in c.fetchall()]
     c.execute("SELECT id, name, method, account, amount FROM withdraws WHERE status = 'pending'")
-    wds = [{"id": r[0], "name": r[1], "method": r[2], "account": r[3], "amount": r[4]} for r in c.fetchall()]
-    c.execute("SELECT user_id, name, balance FROM users")
+       c.execute("SELECT user_id, name, balance FROM users")
     usrs = [{"id": r[0], "name": r[1], "balance": r[2]} for r in c.fetchall()]
     conn.close()
     return jsonify({"ok": True, "deposits": deps, "withdraws": wds, "users": usrs})
-
 @app.route("/api/admin/deposit", methods=["POST"])
 def api_admin_deposit():
     data = request.json
     if int(data.get("uid", 0)) != ADMIN_ID:
         return jsonify({"msg": "ፈቃድ የለዎትም!"})
-    dep_id = int(data.get("id"))
-    action = data.get("action")
-    conn = sqlite3.connect("sak_betera.db")
-    c = conn.cursor()
-    c.execute("SELECT user_id, amount FROM deposits WHERE id = ? AND status = 'pending'", (dep_id,))
-    row = c.fetchone()
-    if not row:
-        conn.close()
-        return jsonify({"msg": "ቀድሞ ተስተናግዷል።"})
-    uid, amount = row
-    if action == "approve":
-        c.execute("UPDATE deposits SET status = 'approved' WHERE id = ?", (dep_id,))
-        c.execute("UPDATE users SET balance = balance + ? WHERE user_id = ?", (amount, uid))
-        msg = f"✅ {amount} ብር ጸድቆ ተጨምሯል!"
-    else:
-        c.execute("UPDATE deposits SET status = 'rejected' WHERE id = ?", (dep_id,))
-        msg = "❌ ውድቅ ተደርጓል።"
-    conn.commit()
-    conn.close()
-    return jsonify({"msg": msg})
-
-@app.route("/api/admin/withdraw", methods=["POST"])
-def api_admin_withdraw():
-    data = request.json
-    if int(data.get("uid", 0)) != ADMIN_ID:
-        return jsonify({"msg": "ፈቃድ የለዎትም!"})
-    wd_id = int(data.get("id"))
-    conn = sqlite3.connect("sak_betera.db")
-    c = conn.cursor()
-    c.execute("UPDATE withdraws SET status = 'paid' WHERE id = ?", (wd_id,))
-    conn.commit()
-    conn.close()
-    return jsonify({"msg": "✅ ክፍያው እንደተፈጸመ ተመዝግቧል!"})
-
-@app.route("/api/admin/game", methods=["POST"])
-def api_admin_game():
-    data = request.json
-    if int(data.get("uid", 0)) != ADMIN_ID:
-        return jsonify({"msg": "ፈቃድ የለዎትም!"})
-    act = data.get("action")
-    if act == "start":
-        game_state["status"] = "playing"
-        return jsonify({"msg": "🔴 ጨዋታው ተጀምሯል!"})
-    elif act == "reset":
-        game_state["status"] = "waiting"
-        game_state["countdown"] = 120
-        game_state["called"] = []
-        game_state["taken"] = []
-        game_state["winner"] = None
-        game_state["prize"] = 0
-        game_state["house_cut"] = 0
-        return jsonify({"msg": "🔄 አዲስ ዙር ተጀምሯል!"})
-    elif act == "timer":
-        mins = int(data.get("minutes", 2))
-        game_state["countdown"] = mins * 60
-        return jsonify({"msg": f"⏱️ ሰዓት በ {mins} ደቂቃ ተስተካክሏል!"})
-    return jsonify({"msg": "OK"})
-
-@app.route(f"/{BOT_TOKEN}", methods=["POST"])
-def webhook():
-    json_str = request.get_data().decode("UTF-8")
-    update = telebot.types.Update.de_json(json_str)
-    bot.process_new_updates([update])
-    return "OK", 200
-
-@bot.message_handler(commands=["start"])
-def send_welcome(message):
-    markup = InlineKeyboardMarkup()
-    markup.add(InlineKeyboardButton(text="🎉 ሳቅ በተራ ቢንጎ ክፈት", web_app=WebAppInfo(url=WEBAPP_URL)))
-    bot.send_message(message.chat.id, "ወደ **ሳቅ በተራ ቢንጎ** እንኳን በደህና መጡ! 👇", parse_mode="Markdown", reply_markup=markup)
-
-with app.app_context():
-    try:
-        bot.remove_webhook()
-        time.sleep(0.5)
-        bot.set_webhook(url=f"{WEBAPP_URL}/{BOT_TOKEN}")
-    except Exception as e:
-        print("Webhook error:", e)
-
-if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 5000))
-    app.run(host="0.0.0.0", port=port)
