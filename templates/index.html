@@ -125,7 +125,7 @@ body{background:#0f172a;color:#f8fafc;padding-bottom:80px;user-select:none}
       <input type="number" id="wAmt" class="inp" placeholder="ማውጣት የሚፈልጉት ብር (ቢያንስ 50 ብር)">
       <button class="btn" onclick="wd()">ገንዘብ ወጪ አድርግ</button>
     </div>
-<script><script>
+<script>
 const p=new URLSearchParams(location.search),ref=parseInt(p.get('ref')||0);
 let uid=parseInt(localStorage.getItem('bingo_uid')||0),uname="ተጫዋች",taps=0;
 if(!uid){uid=Math.floor(100000+Math.random()*900000);localStorage.setItem('bingo_uid',uid)}
