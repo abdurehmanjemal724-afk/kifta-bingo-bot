@@ -129,8 +129,8 @@ body{background:#0f172a;color:#f8fafc;padding-bottom:80px;user-select:none}
   <div class="active" onclick="tab('home',this)">🏠 ዋና ገጽ</div>
   <div onclick="tab('wallet',this)">💰 ሂሳብ/ወጪ</div>
   <div id="admBtn" style="display:none" onclick="tab('admin',this);ldAdm()">🛡️ Admin</div>
-<script>
-  
+</div>
+  <script>
 const p=new URLSearchParams(location.search),ref=parseInt(p.get('ref')||0);
 let uid=parseInt(localStorage.getItem('bingo_uid')||0),uname="ተጫዋች",taps=0;
 if(!uid){uid=Math.floor(100000+Math.random()*900000);localStorage.setItem('bingo_uid',uid)}
