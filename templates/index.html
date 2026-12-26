@@ -127,10 +127,8 @@ body{background:#0f172a;color:#f8fafc;padding-bottom:80px;user-select:none}
   <div id="admBtn" style="display:none" onclick="tab('admin',this);ldAdm()">🛡️ Admin</div>
 </div>
   <script>
-const p=new URLSearchParams(location.search),ref=parseInt(p.get('ref')||0);
-let uid=parseInt(localStorage.getItem('bingo_uid')||0),uname="ተጫዋች",taps=0;
-if(!uid){uid=Math.floor(100000+Math.random()*900000);localStorage.setItem('bingo_uid',uid)}
-document.getElementById('uName').innerText="ID: "+uid;
+let uid=parseInt(localStorage.getItem('b_uid')||'0')||Math.floor(100000+Math.random()*900000),uname="ተጫዋች",taps=0;
+localStorage.setItem('b_uid',uid);document.getElementById('uName').innerText="ID: "+uid;
 
 let bal=0,sel=null,bet=10,called=[],lastSpk=null,autoM=true,vOn=true;
 
