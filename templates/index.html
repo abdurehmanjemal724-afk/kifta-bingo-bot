@@ -165,7 +165,8 @@ function tab(id,el){document.querySelectorAll('.sec').forEach(s=>s.classList.rem
 function syncU(){fetch('/api/user',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:uid,name:uname,ref:ref})}).then(r=>r.json()).then(d=>{
   bal=d.bal;document.getElementById('uBal').innerText=bal+' ብር';
   if(d.admin)document.getElementById('admBtn').style.display='block';
-  document.getElementById('refUrl').innerText='https://t.me;
+    document.getElementById('refUrl').innerText='https:/'+'/t.me/'+d.bot+'?start='+uid;
+
   if(d.hist&&d.hist.length)document.getElementById('hList').innerHTML=d.hist.map(h=>'<div class="row"><span>ክፍል '+h.room+' ብር • '+h.res+'</span><b style="color:'+(h.amt>0?'#10b981':'#ef4444')+'">'+(h.amt>0?'+'+h.amt:h.amt)+' ብር</b></div>').join('');
 })}
 syncU();
