@@ -140,7 +140,7 @@ function spk(L,n){if(!vOn||!('speechSynthesis' in window))return;window.speechSy
 function cp(t){navigator.clipboard.writeText(t);alert("ኮፒ ተደርጓል: "+t)}
 function tab(id,el){document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav div').forEach(n=>n.classList.remove('active'));if(el)el.classList.add('active');if(id==='wallet')syncU()}
 
-function syncU(){fetch('/api/user',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:uid,name:uname,ref:ref})}).then(r=>r.json()).then(d=>{
+function syncU(){fetch('/api/user',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:uid,name:uname,ref:0})}).then(r=>r.json()).then(d=>{
   bal=d.bal;document.getElementById('uBal').innerText=bal+' ብር';
   if(d.admin)document.getElementById('admBtn').style.display='block';
   document.getElementById('refUrl').innerText=`https://t.me{d.bot}?start=${uid}`;
