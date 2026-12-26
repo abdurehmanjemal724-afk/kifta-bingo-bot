@@ -155,7 +155,8 @@ for(let c=0;c<5;c++){
 const cg=document.getElementById('cGrid');
 for(let i=1;i<=100;i++)cg.innerHTML+='<div class="c-num" id="c-'+i+'" onclick="pick('+i+',this)">'+i+'</div>';
 function pick(i,d){if(!d.classList.contains('taken')){document.querySelectorAll('.c-num').forEach(e=>e.classList.remove('sel'));d.classList.add('sel');sel=i;document.getElementById('cLbl').innerText='ካርቴላ #'+i}}
-setInterval(()=>{fetch('/api/state?bet='+bet).then(r=>r.json()).then(st=>{
+setInterval(()=>{fetch('/api/state?bet='+bet).then(r=>r.json()).then(st=>
+  {
   document.getElementById('tmr').innerText=`${String(Math.floor(st.countdown/60)).padStart(2,'0')}:${String(st.countdown%60).padStart(2,'0')}`;
   document.getElementById('stT').innerText=st.taken.length;document.getElementById('stP').innerText=st.prize;document.getElementById('stC').innerText=st.called.length;
   if(st.notice)document.getElementById('noticeBar').innerText="📢 "+st.notice;
