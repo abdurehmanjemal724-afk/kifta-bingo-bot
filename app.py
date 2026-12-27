@@ -195,10 +195,13 @@ def cb(c):
         b = row[0] if row else 20
         bot.answer_callback_query(c.id)
         bot.send_message(c.message.chat.id, f"💰 የእርስዎ ቀሪ ሂሳብ (Balance): **{b} ብር**", parse_mode="Markdown")
-    elif c.data == "inv":
+        elif c.data == "inv":
         bot.answer_callback_query(c.id)
         inv_link = "https:/" + "/t.me/" + shared["bot_user"] + "?start=" + str(uid)
-        bot.send_message(c.message.chat.id, f"👥 **ጓደኛ ይጋብዙና 5 ብር ያግኙ!**\n\nይህንን የግብዣ ሊንክ ለጓደኞችዎ ይላኩ 👇\n{inv_link}", parse_mode="Markdown")
+        sh_txt = f"🎉 ወደ ሳቅ በተራ ቢንጎ ይቀላቀሉ! 20 ብር ነጻ ቦነስ ያግኙ 👇\n{inv_link}"
+        sh_mk = InlineKeyboardMarkup().add(InlineKeyboardButton("📤 ለጓደኛ አጋራ (Share Now)", switch_inline_query=sh_txt))
+        bot.send_message(c.message.chat.id, f"👥 **ጓደኛ ይጋብዙና በእያንዳንዱ ሰው 5 ብር ያግኙ!**\n\nከታች ያለውን **Share Now** ቁልፍ ተጭነው ለጓደኞችዎ ወይም ለግሩፖች በቀጥታ ይላኩ 👇\n\n{inv_link}", parse_mode="Markdown", reply_markup=sh_mk)
+
     elif c.data == "rules":
         bot.answer_callback_query(c.id)
         bot.send_message(c.message.chat.id, "📖 **የሳቅ በተራ ቢንጎ ህጎች፦**\n\n1️⃣ ክፍል (10, 20, 50, 100 ብር) እና ካርቴላ (እስከ 4) ይምረጡ።\n2️⃣ 24ቱም ቁጥሮች ሲሞሉ (Full House) BINGO ይጫኑ።\n3️⃣ 80% ደራሽ ወዲያውኑ ወደ ዋሌትዎ ይገባል!\n\n💬 አስተያየት ወይም እገዛ ከፈለጉ `/support መልዕክትዎን` ብለው ይላኩ።", parse_mode="Markdown")
