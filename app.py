@@ -205,6 +205,7 @@ def menu_txt(m):
         bot.send_message(uid, "✅ መልዕክትዎ ለአስተዳዳሪው (Admin) ተልኳል! በቅርቡ ምላሽ ያገኛሉ።")
 
 @app.route("/hook")
+@app.route("/hook")
 def hook():
     bot.remove_webhook()
     time.sleep(0.5)
