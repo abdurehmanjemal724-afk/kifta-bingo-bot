@@ -198,7 +198,7 @@ def cb(c):
 elif  c.data == "inv":
  bot.answer_callback_query(c.id)
  inv_link = "https:/" + "/t.me/" + shared["bot_user"] + "?start=" + str(uid)
-sh_url = "https:/" + "/t.me/share/url?url=" + inv_link + "&text=🎉 ወደ ሳቅ በተራ ቢንጎ ይቀላቀሉ! 20 ብር ነጻ ቦነስ ያግኙ 👇"
+sh_url = "https:/" + "/t.me/share/url?url=" + inv_link
 sh_mk = InlineKeyboardMarkup().add(InlineKeyboardButton("📤 ለጓደኛ አጋራ (Share Now)", url=sh_url))
 
  bot.send_message(c.message.chat.id, f"👥 **ጓደኛ ይጋብዙና በእያንዳንዱ ሰው 5 ብር ያግኙ!**\n\nከታች ያለውን **Share Now** ቁልፍ ተጭነው ለጓደኞችዎ ወይም ለግሩፖች በቀጥታ ይላኩ 👇\n\n{inv_link}", parse_mode="Markdown", reply_markup=sh_mk)
