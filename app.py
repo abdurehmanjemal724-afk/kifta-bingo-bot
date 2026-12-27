@@ -181,20 +181,20 @@ def start(m):
     rk.add("💰 ዋሌት (Balance)", "👥 ሰው ጋብዝ (Invite)", "📖 የጨዋታ መመሪያ", "☎️ እገዛ / አስተያየት")
     bot.send_message(m.chat.id, "🎉 ወደ **ሳቅ በተራ ቢንጎ** እንኳን በደህና መጡ!\n\nከታች ያለውን **ቢንጎ ይጫወቱ** ቁልፍ ይጫኑ 👇", parse_mode="Markdown", reply_markup=ik)
     bot.send_message(m.chat.id, "ሌሎች አገልግሎቶችን ከታች ካሉት ቁልፎች ይምረጡ 👇", reply_markup=rk)
-
 @bot.message_handler(func=lambda m: True)
 def menu_txt(m):
     uid, txt = m.chat.id, m.text or ""
     if "ዋሌት" in txt:
         con = db()
         row = con.execute("SELECT bal FROM users WHERE uid=?", (uid,)).fetchone()
-            elif c.data == "inv":
-        bot.answer_callback_query(c.id)
+        con.close()
+        b = row[0] if row else 20
+        bot.send_message(uid, f"💰 የእርስዎ ቀሪ ሂሳብ (Balance): {b} ብር")
+    elif "ሰው ጋብዝ" in txt:
         inv_link = "https:/" + "/t.me/" + shared["bot_user"] + "?start=" + str(uid)
-        sh_txt = f"🎉 ወደ ሳቅ በተራ ቢንጎ ይቀላቀሉ! 20 ብር ነጻ ቦነስ ያግኙ 👇\n{inv_link}"
-        sh_mk = InlineKeyboardMarkup().add(InlineKeyboardButton("📤 ለጓደኛ አጋራ (Share Now)", switch_inline_query=sh_txt))
-        bot.send_message(c.message.chat.id, f"👥 **ጓደኛ ይጋብዙና በእያንዳንዱ ሰው 5 ብር ያግኙ!**\n\nከታች ያለውን **Share Now** ቁልፍ ተጭነው ለጓደኞችዎ ወይም ለግሩፖች በቀጥታ ይላኩ 👇\n\n{inv_link}", parse_mode="Markdown", reply_markup=sh_mk)
-
+        sh_url = "https:/" + "/t.me/share/url?url=" + inv_link
+        mk = InlineKeyboardMarkup().add(InlineKeyboardButton("📤 ለጓደኛ አጋራ (Share Now)", url=sh_url))
+        bot.send_message(uid, f"👥 ጓደኛ ይጋብዙና በእያንዳንዱ ሰው 5 ብር ያግኙ!\n\nይህንን ሊንክ ይላኩ ወይም Share Now ይጫኑ 👇\n\n{inv_link}", reply_markup=mk)
     elif "መመሪያ" in txt:
         bot.send_message(uid, "📖 የሳቅ በተራ ቢንጎ ህጎች፦\n\n1️⃣ ክፍል (10, 20, 50, 100 ብር) እና ካርቴላ (እስከ 4) ይምረጡ።\n2️⃣ 24ቱም ቁጥሮች ሲሞሉ (Full House) BINGO ይጫኑ።\n3️⃣ 80% ደራሽ ወዲያውኑ ወደ ዋሌትዎ ይገባል!")
     elif "እገዛ" in txt or "አስተያየት" in txt:
@@ -205,7 +205,6 @@ def menu_txt(m):
         bot.send_message(uid, "✅ መልዕክትዎ ለአስተዳዳሪው (Admin) ተልኳል! በቅርቡ ምላሽ ያገኛሉ።")
 
 @app.route("/hook")
-@app.route("/hook")
 def hook():
     bot.remove_webhook()
     time.sleep(0.5)
@@ -214,3 +213,4 @@ def hook():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
+
