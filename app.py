@@ -205,12 +205,12 @@ def menu_txt(m):
         except: pass
         bot.send_message(uid, "✅ መልዕክትዎ ለአስተዳዳሪው (Admin) ተልኳል! በቅርቡ ምላሽ ያገኛሉ።")
 
-    try:
-        bot.remove_webhook()
-        time.sleep(0.5)
-        bot.set_webhook(url=f"{WEBAPP_URL}/{BOT_TOKEN}", allowed_updates=["message", "callback_query"])
-
-    except: pass
+@app.route("/hook")
+def hook():
+    bot.remove_webhook()
+    time.sleep(0.5)
+    bot.set_webhook(url=f"{WEBAPP_URL}/{BOT_TOKEN}", allowed_updates=["message", "callback_query"])
+    return "✅ Webhook ተስተካክሏል!"
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
