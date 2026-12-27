@@ -1,7 +1,7 @@
 import os, sqlite3, random, threading, time
 from flask import Flask, request, jsonify, render_template
 import telebot
-from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
+from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo, ReplyKeyboardMarkup, KeyboardButton
 
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "YOUR_BOT_TOKEN_HERE")
 ADMIN_ID = int(os.environ.get("ADMIN_ID", "7817612051"))
@@ -172,48 +172,38 @@ def webhook():
 def start(m):
     parts = m.text.split()
     ref = parts[1] if len(parts) > 1 and parts[1].isdigit() else "0"
-    b_link = "https:/" + "/t.me/" + shared["bot_user"]
-    mk = InlineKeyboardMarkup(row_width=1)
-    mk.add(
+    ik = InlineKeyboardMarkup(row_width=1)
+    ik.add(
         InlineKeyboardButton("🎲 ቢንጎ ይጫወቱ (Play)", web_app=WebAppInfo(url=f"{WEBAPP_URL}?ref={ref}")),
-        InlineKeyboardButton("💰 ዋሌት (Balance)", callback_data="bal"),
-        InlineKeyboardButton("📥 ገንዘብ አስገባ (Deposit)", web_app=WebAppInfo(url=f"{WEBAPP_URL}?ref={ref}&tab=wallet")),
-        InlineKeyboardButton("📤 ገንዘብ አውጣ (Withdraw)", web_app=WebAppInfo(url=f"{WEBAPP_URL}?ref={ref}&tab=wallet")),
-        InlineKeyboardButton("👥 ሰው ጋብዝ (Invite)", callback_data="inv"),
-        InlineKeyboardButton("📖 የጨዋታ መመሪያ (Rules)", callback_data="rules"),
-        InlineKeyboardButton("☎️ እገዛ / ቻናል (Support)", url=b_link)
+        InlineKeyboardButton("📥 ገንዘብ አስገባ / 📤 አውጣ", web_app=WebAppInfo(url=f"{WEBAPP_URL}?ref={ref}&tab=wallet"))
     )
-    bot.send_message(m.chat.id, "🎉 ወደ **ሳቅ በተራ ቢንጎ** እንኳን በደህና መጡ!\n\nከታች ካሉት አማራጮች አንዱን ይምረጡ 👇", parse_mode="Markdown", reply_markup=mk)
+    rk = ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
+    rk.add("💰 ዋሌት (Balance)", "👥 ሰው ጋብዝ (Invite)", "📖 የጨዋታ መመሪያ", "☎️ እገዛ / አስተያየት")
+    bot.send_message(m.chat.id, "🎉 ወደ **ሳቅ በተራ ቢንጎ** እንኳን በደህና መጡ!\n\nከታች ያለውን **ቢንጎ ይጫወቱ** ቁልፍ ይጫኑ 👇", parse_mode="Markdown", reply_markup=ik)
+    bot.send_message(m.chat.id, "ሌሎች አገልግሎቶችን ከታች ካሉት ቁልፎች ይምረጡ 👇", reply_markup=rk)
 
-@bot.callback_query_handler(func=lambda c: True)
-def cb(c):
-    uid = c.from_user.id
-    if c.data == "bal":
+@bot.message_handler(func=lambda m: True)
+def menu_txt(m):
+    uid, txt = m.chat.id, m.text or ""
+    if "ዋሌት" in txt:
         con = db()
         row = con.execute("SELECT bal FROM users WHERE uid=?", (uid,)).fetchone()
-     con.close()
-  b = row[0] if row else 20
- bot.answer_callback_query(c.id)
-       bot.send_message(c.message.chat.id, f"💰 የእርስዎ ቀሪ ሂሳብ (Balance): **{b} ብር**", parse_mode="Markdown")     
-elif  c.data == "inv":
- bot.answer_callback_query(c.id)
- inv_link = "https:/" + "/t.me/" + shared["bot_user"] + "?start=" + str(uid)
-sh_url = "https:/" + "/t.me/share/url?url=" + inv_link
-sh_mk = InlineKeyboardMarkup().add(InlineKeyboardButton("📤 ለጓደኛ አጋራ (Share Now)", url=sh_url))
-
- bot.send_message(c.message.chat.id, f"👥 **ጓደኛ ይጋብዙና በእያንዳንዱ ሰው 5 ብር ያግኙ!**\n\nከታች ያለውን **Share Now** ቁልፍ ተጭነው ለጓደኞችዎ ወይም ለግሩፖች በቀጥታ ይላኩ 👇\n\n{inv_link}", parse_mode="Markdown", reply_markup=sh_mk)
-elif c.data == "rules":
-        bot.answer_callback_query(c.id)
-        bot.send_message(c.message.chat.id, "📖 **የሳቅ በተራ ቢንጎ ህጎች፦**\n\n1️⃣ ክፍል (10, 20, 50, 100 ብር) እና ካርቴላ (እስከ 4) ይምረጡ።\n2️⃣ 24ቱም ቁጥሮች ሲሞሉ (Full House) BINGO ይጫኑ።\n3️⃣ 80% ደራሽ ወዲያውኑ ወደ ዋሌትዎ ይገባል!\n\n💬 አስተያየት ወይም እገዛ ከፈለጉ `/support መልዕክትዎን` ብለው ይላኩ።", parse_mode="Markdown")
-@bot.message_handler(commands=["support"])
-def support_msg(m):
-    txt = m.text.replace("/support", "").strip()
-    if not txt:
-        bot.send_message(m.chat.id, "💬 አስተያየትዎን ወይም ጥያቄዎን ለመላክ እንዲህ ብለው ይጻፉ፦\n`/support ሰላም እገዛ እፈልጋለሁ`", parse_mode="Markdown")
+        con.close()
+        b = row[0] if row else 20
+        bot.send_message(uid, f"💰 የእርስዎ ቀሪ ሂሳብ (Balance): **{b} ብር**", parse_mode="Markdown")
+    elif "ሰው ጋብዝ" in txt:
+        inv_link = "https:/" + "/t.me/" + shared["bot_user"] + "?start=" + str(uid)
+        sh_url = "https:/" + "/t.me/share/url?url=" + inv_link
+        mk = InlineKeyboardMarkup().add(InlineKeyboardButton("📤 ለጓደኛ አጋራ (Share Now)", url=sh_url))
+        bot.send_message(uid, f"👥 **ጓደኛ ይጋብዙና በእያንዳንዱ ሰው 5 ብር ያግኙ!**\n\nይህንን ሊንክ ይላኩ ወይም **Share Now** ይጫኑ 👇\n\n{inv_link}", parse_mode="Markdown", reply_markup=mk)
+    elif "መመሪያ" in txt:
+        bot.send_message(uid, "📖 **የሳቅ በተራ ቢንጎ ህጎች፦**\n\n1️⃣ ክፍል (10, 20, 50, 100 ብር) እና ካርቴላ (እስከ 4) ይምረጡ።\n2️⃣ 24ቱም ቁጥሮች ሲሞሉ (Full House) BINGO ይጫኑ።\n3️⃣ 80% ደራሽ ወዲያውኑ ወደ ዋሌትዎ ይገባል!", parse_mode="Markdown")
+    elif "እገዛ" in txt or "አስተያየት" in txt:
+        bot.send_message(uid, "💬 **የደንበኞች ድጋፍ እና አስተያየት፦**\n\nማንኛውንም ጥያቄ፣ አስተያየት ወይም የክፍያ መረጃ **ቀጥታ እዚህ ይጻፉና ይላኩ** — ወዲያውኑ ለአስተዳዳሪው (Admin) ይደርሳል!", parse_mode="Markdown")
     else:
-        try: bot.send_message(ADMIN_ID, f"📩 **የደንበኛ አስተያየት ({m.from_user.first_name} - {m.chat.id}):**\n{txt}", parse_mode="Markdown")
+        try: bot.send_message(ADMIN_ID, f"📩 **የደንበኛ መልዕክት ({m.from_user.first_name} - {uid}):**\n{txt}", parse_mode="Markdown")
         except: pass
-        bot.send_message(m.chat.id, "✅ መልዕክትዎ ለአስተዳዳሪው (Admin) ተልኳል! በቅርቡ ምላሽ ያገኛሉ።")
+        bot.send_message(uid, "✅ መልዕክትዎ ለአስተዳዳሪው (Admin) ተልኳል! በቅርቡ ምላሽ ያገኛሉ።")
 
     try:
         bot.remove_webhook()
