@@ -170,7 +170,7 @@ function syncU(){fetch('/api/user',{method:'POST',headers:{'Content-Type':'appli
   if(d.hist&&d.hist.length)document.getElementById('hList').innerHTML=d.hist.map(h=>'<div class="row"><span>ክፍል '+h.room+' ብር • '+h.res+'</span><b style="color:'+(h.amt>0?'#10b981':'#ef4444')+'">'+(h.amt>0?'+'+h.amt:h.amt)+' ብር</b></div>').join('');
 })}
 syncU();
-
+if(p.get('tab')==='wallet')tab('wallet',document.querySelectorAll('.nav div')[1]);
 const mb=document.getElementById('mBoard'),lets=['B','I','N','G','O'];
 for(let c=0;c<5;c++){
   let h='';for(let n=c*15+1;n<=(c+1)*15;n++)h+='<div class="m-cell" id="mn-'+n+'">'+n+'</div>';
