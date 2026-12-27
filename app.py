@@ -190,18 +190,18 @@ def menu_txt(m):
         row = con.execute("SELECT bal FROM users WHERE uid=?", (uid,)).fetchone()
         con.close()
         b = row[0] if row else 20
-        bot.send_message(uid, f"💰 የእርስዎ ቀሪ ሂሳብ (Balance): **{b} ብር**", parse_mode="Markdown")
+                bot.send_message(uid, f"💰 የእርስዎ ቀሪ ሂሳብ (Balance): {b} ብር")
     elif "ሰው ጋብዝ" in txt:
         inv_link = "https:/" + "/t.me/" + shared["bot_user"] + "?start=" + str(uid)
         sh_url = "https:/" + "/t.me/share/url?url=" + inv_link
         mk = InlineKeyboardMarkup().add(InlineKeyboardButton("📤 ለጓደኛ አጋራ (Share Now)", url=sh_url))
-        bot.send_message(uid, f"👥 **ጓደኛ ይጋብዙና በእያንዳንዱ ሰው 5 ብር ያግኙ!**\n\nይህንን ሊንክ ይላኩ ወይም **Share Now** ይጫኑ 👇\n\n{inv_link}", parse_mode="Markdown", reply_markup=mk)
+        bot.send_message(uid, f"👥 ጓደኛ ይጋብዙና በእያንዳንዱ ሰው 5 ብር ያግኙ!\n\nይህንን ሊንክ ይላኩ ወይም Share Now ይጫኑ 👇\n\n{inv_link}", reply_markup=mk)
     elif "መመሪያ" in txt:
-        bot.send_message(uid, "📖 **የሳቅ በተራ ቢንጎ ህጎች፦**\n\n1️⃣ ክፍል (10, 20, 50, 100 ብር) እና ካርቴላ (እስከ 4) ይምረጡ።\n2️⃣ 24ቱም ቁጥሮች ሲሞሉ (Full House) BINGO ይጫኑ።\n3️⃣ 80% ደራሽ ወዲያውኑ ወደ ዋሌትዎ ይገባል!", parse_mode="Markdown")
+        bot.send_message(uid, "📖 የሳቅ በተራ ቢንጎ ህጎች፦\n\n1️⃣ ክፍል (10, 20, 50, 100 ብር) እና ካርቴላ (እስከ 4) ይምረጡ።\n2️⃣ 24ቱም ቁጥሮች ሲሞሉ (Full House) BINGO ይጫኑ።\n3️⃣ 80% ደራሽ ወዲያውኑ ወደ ዋሌትዎ ይገባል!")
     elif "እገዛ" in txt or "አስተያየት" in txt:
-        bot.send_message(uid, "💬 **የደንበኞች ድጋፍ እና አስተያየት፦**\n\nማንኛውንም ጥያቄ፣ አስተያየት ወይም የክፍያ መረጃ **ቀጥታ እዚህ ይጻፉና ይላኩ** — ወዲያውኑ ለአስተዳዳሪው (Admin) ይደርሳል!", parse_mode="Markdown")
+        bot.send_message(uid, "💬 የደንበኞች ድጋፍ እና አስተያየት፦\n\nማንኛውንም ጥያቄ፣ አስተያየት ወይም የክፍያ መረጃ ቀጥታ እዚህ ይጻፉና ይላኩ — ወዲያውኑ ለአስተዳዳሪው (Admin) ይደርሳል!")
     else:
-        try: bot.send_message(ADMIN_ID, f"📩 **የደንበኛ መልዕክት ({m.from_user.first_name} - {uid}):**\n{txt}", parse_mode="Markdown")
+        try: bot.send_message(ADMIN_ID, f"📩 የደንበኛ መልዕክት ({m.from_user.first_name} - {uid}):\n{txt}")
         except: pass
         bot.send_message(uid, "✅ መልዕክትዎ ለአስተዳዳሪው (Admin) ተልኳል! በቅርቡ ምላሽ ያገኛሉ።")
 
