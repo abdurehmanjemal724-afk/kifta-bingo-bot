@@ -195,7 +195,7 @@ def cb(c):
         b = row[0] if row else 20
         bot.answer_callback_query(c.id)
         bot.send_message(c.message.chat.id, f"💰 የእርስዎ ቀሪ ሂሳብ (Balance): **{b} ብር**", parse_mode="Markdown")
-        elif c.data == "inv":
+            elif c.data == "inv":
         bot.answer_callback_query(c.id)
         inv_link = "https:/" + "/t.me/" + shared["bot_user"] + "?start=" + str(uid)
         sh_txt = f"🎉 ወደ ሳቅ በተራ ቢንጎ ይቀላቀሉ! 20 ብር ነጻ ቦነስ ያግኙ 👇\n{inv_link}"
