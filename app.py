@@ -218,7 +218,8 @@ def support_msg(m):
     try:
         bot.remove_webhook()
         time.sleep(0.5)
-        bot.set_webhook(url=f"{WEBAPP_URL}/{BOT_TOKEN}")
+        bot.set_webhook(url=f"{WEBAPP_URL}/{BOT_TOKEN}", allowed_updates=["message", "callback_query"])
+
     except: pass
 
 if __name__ == "__main__":
