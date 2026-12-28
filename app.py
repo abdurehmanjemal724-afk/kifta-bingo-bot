@@ -21,24 +21,8 @@ def db():
 
 db().close()
 
-rooms = {b: {"status": "waiting", "countdown": 120, "called": [], "taken": [], "winner": None, "prize": 0, "pool": 0} for b in (10, 20, 50, 100)}
+rooms = {b: {"status": "waiting", "countdown": 120, "called": [], "taken": [], "owners": {}, "winner": None, "prize": 0, "pool": 0, "tick": time.time()} for b in (10, 20, 50, 100)}
 shared = {"notice": "እንኳን ወደ ሳቅ በተራ ቢንጎ በደህና መጡ!", "bot_user": "kifta_bingo_2026_bot"}
-
-def loop():
-    t = 0
-    while True:
-        time.sleep(1)
-        t += 1
-        for b, r in rooms.items():
-            if r["status"] == "waiting":
-                if r["countdown"] > 0: r["countdown"] -= 1
-                elif r["taken"]: r["status"] = "playing"
-            elif r["status"] == "playing" and t % 4 == 0:
-                rem = [n for n in range(1, 76) if n not in r["called"]]
-                if rem: r["called"].append(random.choice(rem))
-                else: r["status"] = "ended"
-
-threading.Thread(target=loop, daemon=True).start()
 
 @app.route("/")
 def index():
@@ -48,7 +32,21 @@ def index():
 def get_state():
     b = int(request.args.get("bet", 10))
     if b not in rooms: b = 10
-    data = dict(rooms[b])
+    r = rooms[b]
+    now = time.time()
+    el = int(now - r["tick"])
+    if r["status"] == "waiting" and el >= 1:
+        r["tick"] = now
+        if r["countdown"] > el: r["countdown"] -= el
+        else:
+            r["countdown"] = 0
+            if r["taken"]: r["status"] = "playing"
+    elif r["status"] == "playing" and el >= 4:
+        r["tick"] = now
+        rem = [n for n in range(1, 76) if n not in r["called"]]
+        if rem: r["called"].append(random.choice(rem))
+        else: r["status"] = "ended"
+    data = {k: v for k, v in r.items() if k not in ("owners", "tick")}
     data.update(shared)
     return jsonify(data)
 
