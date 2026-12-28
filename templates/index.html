@@ -199,13 +199,9 @@ function sendNotice(){let msg=document.getElementById('ntIn').value.trim();if(!m
 function ldAdm(){fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:uid,act:'load'})}).then(r=>r.json()).then(d=>{if(!d.ok)return;
   document.getElementById('dList').innerHTML=d.deps.length?d.deps.map(x=>'<div class="row"><div><b>'+x.name+'</b> ('+x.method+')<br><span style="color:#10b981">'+x.amt+' ብር</span> • Ref: '+x.ref+'</div><div><button class="btn btn-g btn-sm" onclick="admAct(\'dep_ok\','+x.id+')">✅</button></div></div>').join(''):'የለም';
   document.getElementById('wList').innerHTML=d.wds.length?d.wds.map(w=>'<div class="row"><div><b>'+w.name+'</b> ('+w.method+')<br>Acc: <b>'+w.acc+'</b> • <span style="color:#f59e0b">'+w.amt+' ብር</span></div><button class="btn btn-g btn-sm" onclick="admAct(\'wd_ok\','+w.id+')">✅ ተከፍሏል</button></div>').join(''):'የለም';
-    document.getElementById('uList').innerHTML=d.usrs.map(x=>
-    '<div class="row"><span>'+x.name+' ('+x.uid+')</span><div>'+
-    '<b style="color:#10b981;margin-right:8px">'+x.bal+' ብር</b>'+
-    '<button class="btn btn-g btn-sm" onclick="addB('+x.uid+')">+100</button></div></div>'
-  ).join('')})}
+    document.getElementById('uList').innerHTML=d.usrs.map(x=>'<div class="row"><span>'+x.name+'</span><button class="btn btn-g btn-sm" onclick="addB('+x.uid+')">'+x.bal+' ብር (+100)</button></div>').join('')})}
 function addB(t){fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:uid,act:'add_bal',target:t,amt:100})}).then(r=>r.json()).then(d=>{ldAdm();syncU()})}
-  
+
 function admAct(act,id){fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:uid,act,id,bet:bet})}).then(r=>r.json()).then(d=>{alert(d.msg);ldAdm();syncU()})}
 function adm(act){let mins=parseInt(document.getElementById('mIn').value)||2;fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:uid,act,mins,bet:bet})}).then(r=>r.json()).then(d=>alert(d.msg))}
   
