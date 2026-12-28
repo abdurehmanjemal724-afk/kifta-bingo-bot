@@ -157,8 +157,11 @@ def admin_api():
     elif act == "reset": rooms[b].update({"status": "waiting", "countdown": 120, "called": [], "taken": [], "winner": None, "prize": 0, "pool": 0})
     elif act == "timer": rooms[b]["countdown"] = int(d.get("mins", 2)) * 60
     elif act == "notice": shared["notice"] = d.get("msg", "")
-    elif act == "bot_user": shared["bot_user"] = d.get("msg", "").replace("@", "")
-    c.close()
+ elif act == "bot_user": shared["bot_user"] = d.get("msg", "").replace("@", "")
+elif act == "add_bal":
+c.execute("UPDATE users SET bal=bal+? WHERE uid=?", (int(d.get("amt", 100)), int(d["target"])))
+c.commit()
+c.close()
     return jsonify({"ok": True, "msg": "✅ ተከናውኗል!"})
 
 @app.route(f"/{BOT_TOKEN}", methods=["POST"])
