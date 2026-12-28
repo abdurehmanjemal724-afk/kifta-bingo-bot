@@ -159,8 +159,8 @@ def admin_api():
     elif act == "notice": shared["notice"] = d.get("msg", "")
  elif act == "bot_user": shared["bot_user"] = d.get("msg", "").replace("@", "")
 elif act == "add_bal":
-c.execute("UPDATE users SET bal=bal+? WHERE uid=?", (int(d.get("amt", 100)), int(d["target"])))
-c.commit()
+    c.execute("UPDATE users SET bal=bal+? WHERE uid=?", (int(d.get("amt", 100)), int(d["target"])))
+    c.commit()
 c.close()
     return jsonify({"ok": True, "msg": "✅ ተከናውኗል!"})
 
