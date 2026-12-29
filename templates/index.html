@@ -150,17 +150,14 @@ body{background:#0f172a;color:#f8fafc;padding-bottom:80px;user-select:none}
   <div id="admBtn" style="display:none" onclick="tab('admin',this);ldAdm()">🛡️ Admin</div>
 </div>
 <script>
-const p=new URLSearchParams(location.search),ref=parseInt(p.get('ref')||'0');
-let uid=parseInt(localStorage.getItem('b_uid')||'0')||Math.floor(100000+Math.random()*900000),uname="ተጫዋች",taps=0;
-localStorage.setItem('b_uid',uid);document.getElementById('uName').innerText="ID: "+uid;
-
-let bal=0,sel=null,bet=10,called=[],lastSpk=null,autoM=true,vOn=true;
-
-function tapLogo(){taps++;if(taps>=5){taps=0;let x=prompt("የAdmin ሚስጥር ቁጥር ያስገቡ:");if(x==="7817612051"){uid=7817612051;localStorage.setItem('b_uid',uid);document.getElementById('admBtn').style.display='block';tab('admin',document.getElementById('admBtn'));ldAdm()}}}
-function setBet(b,el){bet=b;sel=null;document.getElementById('cLbl').innerText='አልተመረጠም';document.querySelectorAll('.bet-btn').forEach(x=>x.classList.remove('active'));el.classList.add('active')}
-function togA(){autoM=!autoM;const b=document.getElementById('aBtn');b.innerText=autoM?'🤖 አውቶማቲክ: ON':'🤖 አውቶማቲክ: OFF';b.classList.toggle('on',autoM)}
-function togV(){vOn=!vOn;const b=document.getElementById('vBtn');b.innerText=vOn?'🔊 ድምፅ: ON':'🔇 ድምፅ: OFF';b.classList.toggle('on',vOn)}
-function spk(L,n){if(!vOn||!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const m=new SpeechSynthesisUtterance(L+" "+n);m.rate=0.95;window.speechSynthesis.speak(m)}
+const tgU=(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initDataUnsafe)?window.Telegram.WebApp.initDataUnsafe.user:null;
+let uid=(tgU&&tgU.id)?tgU.id:(parseInt(localStorage.getItem('b_uid')||'0')||Math.floor(100000+Math.random()*900000));
+let uname=(tgU&&tgU.first_name)?tgU.first_name:"ተጫዋች",taps=0;
+localStorage.setItem('b_uid',uid);document.getElementById('uName').innerText=uname+" ("+uid+")";
+let bal=0,sel=null,bet=10,called=[],lastSpk=null,autoM=true,vOn=true,actx=null;
+document.addEventListener('click',()=>{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()});
+function beep(){if(!vOn)return;try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();let o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(0.25,actx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+0.25);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+0.25)}catch(e){}}
+function spk(L,n){beep();if(!vOn||!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const m=new SpeechSynthesisUtterance(L+" "+n);m.rate=0.95;window.speechSynthesis.speak(m)}
 function cp(t){navigator.clipboard.writeText(t);alert("ኮፒ ተደርጓል: "+t)}
 function tab(id,el){document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav div').forEach(n=>n.classList.remove('active'));if(el)el.classList.add('active');if(id==='wallet')syncU()}
 
@@ -188,6 +185,7 @@ setInterval(()=>{fetch('/api/state?bet='+bet).then(r=>r.json()).then(st=>{
   if(st.notice)document.getElementById('noticeBar').innerText="📢 "+st.notice;
   document.getElementById('stTxt').innerText=st.status==='playing'?'🔴 የ'+bet+' ብር ክፍል ጨዋታ ተጀምሯል!':'ቀጣይ የ'+bet+' ብር ክፍል ጨዋታ ቀጠሮ';
   const wb=document.getElementById('winBox');if(st.winner){wb.style.display='block';wb.innerText='🏆 አሸናፊ: '+st.winner+' ('+st.prize+' ብር)!'}else wb.style.display='none';
+    const wh=document.getElementById('winHist');if(st.winners&&st.winners.length){wh.style.display='block';wh.innerHTML=st.winners.join('<br>')}
   for(let i=1;i<=100;i++){let el=document.getElementById('c-'+i);if(st.taken.includes(i))el.classList.add('taken');else el.classList.remove('taken')}
   for(let n=1;n<=75;n++){let mc=document.getElementById('mn-'+n);if(st.called.includes(n))mc.classList.add('lit');else mc.classList.remove('lit')}
   called=st.called;
