@@ -1,4 +1,6 @@
 import os, sqlite3, random, threading, time
+import os, time, random, sqlite3, threading, io, wave, struct, math
+from flask import Flask, request, jsonify, render_template, Response
 from flask import Flask, request, jsonify, render_template
 import telebot
 from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo, ReplyKeyboardMarkup, KeyboardButton
