@@ -150,6 +150,7 @@ body{background:#0f172a;color:#f8fafc;padding-bottom:80px;user-select:none}
   <div id="admBtn" style="display:none" onclick="tab('admin',this);ldAdm()">🛡️ Admin</div>
 </div>
 <script>
+const p=new URLSearchParams(location.search),ref=parseInt(p.get('ref')||'0');
 const tgU=(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initDataUnsafe)?window.Telegram.WebApp.initDataUnsafe.user:null;
 let uid=(tgU&&tgU.id)?tgU.id:(parseInt(localStorage.getItem('b_uid')||'0')||Math.floor(100000+Math.random()*900000));
 let uname=(tgU&&tgU.first_name)?tgU.first_name:"ተጫዋች",taps=0;
