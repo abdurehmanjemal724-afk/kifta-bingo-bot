@@ -22,7 +22,7 @@ def db():
 db().close()
 
 rooms = {b: {"status": "waiting", "countdown": 120, "called": [], "taken": [], "owners": {}, "winner": None, "prize": 0, "pool": 0, "tick": time.time()} for b in (10, 20, 50, 100)}
-shared = {"notice": "እንኳን ወደ ሳቅ በተራ ቢንጎ በደህና መጡ!", "bot_user": "kifta_bingo_2026_bot"}
+shared = {"notice": "እንኳን ወደ ሳቅ በተራ ቢንጎ በደህና መጡ!", "bot_user": "kifta_bingo_2026_bot", "winners": []}
 
 @app.route("/")
 def index():
