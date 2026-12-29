@@ -144,7 +144,14 @@ def admin_api():
     act, b = d.get("act"), int(d.get("bet", 10))
     c = db()
     if act == "load":
-        deps = [dict(zip(["id","name","method","amt","ref"], r)) for r in c.execute("SELECT id,name,method,amt,ref FROM deps WHERE st='pending'")]
+        deps = [dict(zip(["id","name","method","amt","ref"], r)) for r in c.execute("SELECT id,name,method,amt,    elif r["status"] == "playing" and el >= 4:
+        r["tick"] = now
+        rem = [n for n in range(1, 76) if n not in r["called"]]
+        if rem: r["called"].append(random.choice(rem))
+        else: r["status"] = "ended"
+    elif r["status"] == "ended" and el >= 10:
+        r.update({"status": "waiting", "countdown": 120, "called": [], "taken": [], "owners": {}, "winner": None, "prize": 0, "pool": 0, "tick": now})
+     ref FROM deps WHERE st='pending'")]
         wds = [dict(zip(["id","name","method","acc","amt"], r)) for r in c.execute("SELECT id,name,method,acc,amt FROM wds WHERE st='pending'")]
         usrs = [dict(zip(["uid","name","bal"], r)) for r in c.execute("SELECT uid,name,bal FROM users")]
         c.close()
@@ -159,7 +166,7 @@ def admin_api():
         c.execute("UPDATE wds SET st='paid' WHERE id=?", (int(d["id"]),))
         c.commit()
     elif act == "start": rooms[b]["status"] = "playing"
-    elif act == "reset": rooms[b].update({"status": "waiting", "countdown": 120, "called": [], "taken": [], "winner": None, "prize": 0, "pool": 0})
+    
     elif act == "timer": rooms[b]["countdown"] = int(d.get("mins", 2)) * 60
     elif act == "notice": shared["notice"] = d.get("msg", "")
  elif act == "bot_user": shared["bot_user"] = d.get("msg", "").replace("@", "")
