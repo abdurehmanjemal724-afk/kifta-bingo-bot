@@ -124,6 +124,9 @@ def win():
     r = rooms[b]
     if r["winner"]: return jsonify({"ok": False, "msg": f"በ {r['winner']} ተሸንፏል!"})
     r["winner"], r["status"] = d["name"], "ended"
+        shared["winners"].insert(0, f"🏆 {r['winner']} ({b} ብር ክፍል) - {r['prize']} ብር አሸነፈ!")
+    shared["winners"] = shared["winners"][:5]
+
     c = db()
     c.execute("UPDATE users SET bal=bal+? WHERE uid=?", (r["prize"], int(d["uid"])))
     c.execute("INSERT INTO hist (uid, room, res, amt) VALUES (?, ?, '🏆 አሸንፏል', ?)", (int(d["uid"]), b, r["prize"]))
