@@ -3,7 +3,7 @@ from flask import Flask, request, jsonify, render_template, Response
 import telebot
 from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo, ReplyKeyboardMarkup
 
-BOT_TOKEN = os.environ.get("BOT_TOKEN", "YOUR_BOT_TOKEN")
+BOT_TOKEN = os.environ.get("9170977297:AAFoxNttnjvyfcTg3-WWLIXaqDscUZ7gw5I")
 WEBAPP_URL = os.environ.get("WEBAPP_URL", "https://onrender.com").rstrip("/")
 ADMIN_ID = 7817612051
 
