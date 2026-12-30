@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="am">
 <head>
-<script src="https://telegram.org"></script>  
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <title>ሳቅ በተራ - ቢንጎ</title>
+<script src="https://telegram.org"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
 body{background:#0f172a;color:#f8fafc;padding-bottom:80px;user-select:none}
@@ -15,10 +15,10 @@ body{background:#0f172a;color:#f8fafc;padding-bottom:80px;user-select:none}
 .stats b{display:block;font-size:15px;margin-top:2px}
 .box{padding:14px;max-width:480px;margin:auto}
 .sec{display:none}.sec.active{display:block}
-.notice{background:#1e293b;border:1px solid #f59e0b;color:#f59e0b;padding:10px;border-radius:10px;margin-bottom:12px;text-align:center;font-size:13px;font-weight:bold}
+.notice{background:#1e293b;border:1px solid #f59e0b;color:#f59e0b;padding:10px;border-radius:10px;margin-bottom:10px;text-align:center;font-size:13px;font-weight:bold}
 .hero{background:linear-gradient(135deg,#f59e0b,#b45309);border-radius:16px;padding:14px;text-align:center;margin-bottom:12px}
 .timer{background:rgba(0,0,0,.3);display:inline-block;padding:4px 16px;border-radius:12px;font-size:24px;font-weight:900;margin:4px 0}
-.win-box{background:linear-gradient(135deg,#10b981,#047857);padding:12px;border-radius:12px;text-align:center;margin-bottom:12px;font-weight:bold;display:none}
+.win-box{background:linear-gradient(135deg,#10b981,#047857);padding:12px;border-radius:12px;text-align:center;margin-bottom:10px;font-weight:bold;display:none}
 .card{background:#1e293b;border-radius:14px;padding:14px;margin-bottom:12px;border:1px solid #334155}
 .btn{width:100%;padding:12px;border:none;border-radius:12px;font-size:15px;font-weight:bold;cursor:pointer;background:#f59e0b;color:#000}
 .btn-g{background:#10b981;color:#fff}.btn-r{background:#ef4444;color:#fff}.btn-sm{width:auto;padding:6px 12px;font-size:13px;border-radius:8px}
@@ -26,7 +26,7 @@ body{background:#0f172a;color:#f8fafc;padding-bottom:80px;user-select:none}
 .bet-btn{background:#334155;color:#fff;border:1px solid #475569;padding:8px 0;border-radius:8px;font-weight:bold;cursor:pointer}
 .bet-btn.active{background:#f59e0b;color:#000;border-color:#f59e0b}
 .c-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;max-height:220px;overflow-y:auto;margin-top:8px}
-.c-num{background:#334155;padding:10px 0;text-align:center;border-radius:8px;font-weight:bold;cursor:pointer}
+.c-num{background:#334155;padding:10px 0;text-align:center;border-radius:8px;font-weight:bold;cursor:pointer;font-size:13px}
 .c-num.sel{background:#f59e0b;color:#000}.c-num.taken{background:#ef4444;color:#fff;cursor:not-allowed}
 .m-wrap{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px}
 .m-col{background:#0f172a;border-radius:8px;padding:4px}
@@ -49,18 +49,19 @@ body{background:#0f172a;color:#f8fafc;padding-bottom:80px;user-select:none}
 </style>
 </head>
 <body>
+<audio id="snd" src="/sound.wav" preload="auto"></audio>
 <div class="header">
   <div><div class="brand" onclick="tapLogo()">🎉 ሳቅ በተራ ቢንጎ</div><div style="font-size:11px;color:#94a3b8" id="uName">ID</div></div>
   <div class="bal" id="uBal">0 ብር</div>
 </div>
 <div class="stats">
-  <div>ተጫዋቾች/ካርቴላ<b style="color:#38bdf8"><span id="stT">0</span>/100</b></div>
+  <div>ተጫዋቾች/ካርቴላ<b style="color:#38bdf8"><span id="stT">0</span>/1000</b></div>
   <div>ደራሽ (80%)<b style="color:#f59e0b"><span id="stP">0</span> ብር</b></div>
   <div>የተጠሩ ቁጥሮች<b style="color:#10b981"><span id="stC">0</span>/75</b></div>
 </div>
 <div class="box">
-    <div id="winHist" class="notice" style="border-color:#10b981;color:#10b981;display:none"></div>
   <div id="noticeBar" class="notice">እንኳን ወደ ሳቅ በተራ ቢንጎ በደህና መጡ!</div>
+  <div id="winHist" class="notice" style="border-color:#10b981;color:#10b981;display:none"></div>
   <div id="winBox" class="win-box"></div>
   <div id="home" class="sec active">
     <div class="hero">
@@ -76,7 +77,7 @@ body{background:#0f172a;color:#f8fafc;padding-bottom:80px;user-select:none}
         <button class="bet-btn" onclick="setBet(100,this)">100 ብር</button>
       </div>
       <div style="display:flex;justify-content:space-between;font-weight:bold;color:#f59e0b;font-size:14px">
-        <span>ካርቴላ ይምረጡ (ቀይ = ተይዟል)</span>
+        <span>ካርቴላ 1–1000 ይምረጡ (ቀይ = ተይዟል)</span>
         <span id="cLbl" style="color:#10b981">አልተመረጠም</span>
       </div>
       <div class="c-grid" id="cGrid"></div>
@@ -155,39 +156,44 @@ const tgU=(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initD
 let uid=(tgU&&tgU.id)?tgU.id:(parseInt(localStorage.getItem('b_uid')||'0')||Math.floor(100000+Math.random()*900000));
 let uname=(tgU&&tgU.first_name)?tgU.first_name:"ተጫዋች",taps=0;
 localStorage.setItem('b_uid',uid);document.getElementById('uName').innerText=uname+" ("+uid+")";
-let bal=0,sel=null,bet=10,called=[],lastSpk=null,autoM=true,vOn=true,actx=null;
-function initA(){try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}}
-['touchstart','click'].forEach(ev=>document.addEventListener(ev,initA,{passive:true}));
-function beep(){if(!vOn)return;initA();try{let t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(880,t+0.12);g.gain.setValueAtTime(0.4,t);g.gain.exponentialRampToValueAtTime(0.01,t+0.35);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+0.35)}catch(e){}}
+
+let bal=0,sel=null,bet=10,called=[],lastSpk=null,autoM=true,vOn=true;
+
+function beep(){if(!vOn)return;try{let a=document.getElementById('snd');a.currentTime=0;a.play()}catch(e){}}
+function tapLogo(){taps++;if(taps>=5){taps=0;let x=prompt("የAdmin ሚስጥር ቁጥር ያስገቡ:");if(x==="7817612051"){uid=7817612051;localStorage.setItem('b_uid',uid);document.getElementById('admBtn').style.display='block';tab('admin',document.getElementById('admBtn'));ldAdm()}}}
+function setBet(b,el){bet=b;sel=null;document.getElementById('cLbl').innerText='አልተመረጠም';document.querySelectorAll('.bet-btn').forEach(x=>x.classList.remove('active'));el.classList.add('active')}
+function togA(){autoM=!autoM;const b=document.getElementById('aBtn');b.innerText=autoM?'🤖 አውቶማቲክ: ON':'🤖 አውቶማቲክ: OFF';b.classList.toggle('on',autoM)}
 function togV(){vOn=!vOn;const b=document.getElementById('vBtn');b.innerText=vOn?'🔊 ድምፅ: ON':'🔇 ድምፅ: OFF';b.classList.toggle('on',vOn);if(vOn)beep()}
 function spk(L,n){beep();if(!vOn||!('speechSynthesis' in window))return;try{window.speechSynthesis.cancel();const m=new SpeechSynthesisUtterance(L+" "+n);m.rate=0.95;window.speechSynthesis.speak(m)}catch(e){}}
+function cp(t){navigator.clipboard.writeText(t);alert("ኮፒ ተደርጓል: "+t)}
 function tab(id,el){document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav div').forEach(n=>n.classList.remove('active'));if(el)el.classList.add('active');if(id==='wallet')syncU()}
+
 function syncU(){fetch('/api/user',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:uid,name:uname,ref:ref})}).then(r=>r.json()).then(d=>{
   bal=d.bal;document.getElementById('uBal').innerText=bal+' ብር';
   if(d.admin)document.getElementById('admBtn').style.display='block';
-    document.getElementById('refUrl').innerText='https:/'+'/t.me/'+d.bot+'?start='+uid;
-
+  document.getElementById('refUrl').innerText='https:/'+'/t.me/'+d.bot+'?start='+uid;
   if(d.hist&&d.hist.length)document.getElementById('hList').innerHTML=d.hist.map(h=>'<div class="row"><span>ክፍል '+h.room+' ብር • '+h.res+'</span><b style="color:'+(h.amt>0?'#10b981':'#ef4444')+'">'+(h.amt>0?'+'+h.amt:h.amt)+' ብር</b></div>').join('');
 })}
 syncU();
 if(p.get('tab')==='wallet')tab('wallet',document.querySelectorAll('.nav div')[1]);
+
 const mb=document.getElementById('mBoard'),lets=['B','I','N','G','O'];
 for(let c=0;c<5;c++){
   let h='';for(let n=c*15+1;n<=(c+1)*15;n++)h+='<div class="m-cell" id="mn-'+n+'">'+n+'</div>';
   mb.innerHTML+='<div class="m-col"><div class="m-head">'+lets[c]+'</div><div class="m-nums">'+h+'</div></div>';
 }
 const cg=document.getElementById('cGrid');
-for(let i=1;i<=100;i++)cg.innerHTML+='<div class="c-num" id="c-'+i+'" onclick="pick('+i+',this)">'+i+'</div>';
+for(let i=1;i<=1000;i++)cg.innerHTML+='<div class="c-num" id="c-'+i+'" onclick="pick('+i+',this)">'+i+'</div>';
 function pick(i,d){if(!d.classList.contains('taken')){document.querySelectorAll('.c-num').forEach(e=>e.classList.remove('sel'));d.classList.add('sel');sel=i;document.getElementById('cLbl').innerText='ካርቴላ #'+i}}
 
 setInterval(()=>{fetch('/api/state?bet='+bet).then(r=>r.json()).then(st=>{
   document.getElementById('tmr').innerText=String(Math.floor(st.countdown/60)).padStart(2,'0')+':'+String(st.countdown%60).padStart(2,'0');
   document.getElementById('stT').innerText=st.taken.length;document.getElementById('stP').innerText=st.prize;document.getElementById('stC').innerText=st.called.length;
   if(st.notice)document.getElementById('noticeBar').innerText="📢 "+st.notice;
-  document.getElementById('stTxt').innerText=st.status==='playing'?'🔴 የ'+bet+' ብር ክፍል ጨዋታ ተጀምሯል!':'ቀጣይ የ'+bet+' ብር ክፍል ጨዋታ ቀጠሮ';
+  document.getElementById('stTxt').innerText=st.status==='playing'?'🔴 የ'+bet+' ብር ክፍል ጨዋታ ተጀምሯል!':(st.status==='ended'?'⏳ አዲስ ዙር በ10 ሰከንድ ይጀምራል...':'ቀጣይ የ'+bet+' ብር ክፍል ጨዋታ ቀጠሮ');
   const wb=document.getElementById('winBox');if(st.winner){wb.style.display='block';wb.innerText='🏆 አሸናፊ: '+st.winner+' ('+st.prize+' ብር)!'}else wb.style.display='none';
-    const wh=document.getElementById('winHist');if(st.winners&&st.winners.length){wh.style.display='block';wh.innerHTML=st.winners.join('<br>')}
-  for(let i=1;i<=100;i++){let el=document.getElementById('c-'+i);if(st.taken.includes(i))el.classList.add('taken');else el.classList.remove('taken')}
+  const wh=document.getElementById('winHist');if(st.winners&&st.winners.length){wh.style.display='block';wh.innerHTML=st.winners.join('<br>')}
+  for(let i=1;i<=1000;i++){let el=document.getElementById('c-'+i);if(st.taken.includes(i))el.classList.add('taken');else el.classList.remove('taken')}
   for(let n=1;n<=75;n++){let mc=document.getElementById('mn-'+n);if(st.called.includes(n))mc.classList.add('lit');else mc.classList.remove('lit')}
   called=st.called;
   if(called.length>0){let last=called[called.length-1],L=last<=15?'B':last<=30?'I':last<=45?'N':last<=60?'G':'O';document.getElementById('ball').innerText=L+'-'+last;if(last!==lastSpk){lastSpk=last;spk(L,last)}if(autoM)document.querySelectorAll('.cell[data-num]').forEach(c=>{if(called.includes(parseInt(c.dataset.num)))c.classList.add('mark')})}else{document.getElementById('ball').innerText='--';lastSpk=null}
@@ -200,12 +206,11 @@ function sendNotice(){let msg=document.getElementById('ntIn').value.trim();if(!m
 function ldAdm(){fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:uid,act:'load'})}).then(r=>r.json()).then(d=>{if(!d.ok)return;
   document.getElementById('dList').innerHTML=d.deps.length?d.deps.map(x=>'<div class="row"><div><b>'+x.name+'</b> ('+x.method+')<br><span style="color:#10b981">'+x.amt+' ብር</span> • Ref: '+x.ref+'</div><div><button class="btn btn-g btn-sm" onclick="admAct(\'dep_ok\','+x.id+')">✅</button></div></div>').join(''):'የለም';
   document.getElementById('wList').innerHTML=d.wds.length?d.wds.map(w=>'<div class="row"><div><b>'+w.name+'</b> ('+w.method+')<br>Acc: <b>'+w.acc+'</b> • <span style="color:#f59e0b">'+w.amt+' ብር</span></div><button class="btn btn-g btn-sm" onclick="admAct(\'wd_ok\','+w.id+')">✅ ተከፍሏል</button></div>').join(''):'የለም';
-    document.getElementById('uList').innerHTML=d.usrs.map(x=>'<div class="row"><span>'+x.name+'</span><button class="btn btn-g btn-sm" onclick="addB('+x.uid+')">'+x.bal+' ብር (+100)</button></div>').join('')})}
+  document.getElementById('uList').innerHTML=d.usrs.map(x=>'<div class="row"><span>'+x.name+'</span><button class="btn btn-g btn-sm" onclick="addB('+x.uid+')">'+x.bal+' ብር (+100)</button></div>').join('')})}
 function addB(t){fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:uid,act:'add_bal',target:t,amt:100})}).then(r=>r.json()).then(d=>{ldAdm();syncU()})}
-
 function admAct(act,id){fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:uid,act,id,bet:bet})}).then(r=>r.json()).then(d=>{alert(d.msg);ldAdm();syncU()})}
 function adm(act){let mins=parseInt(document.getElementById('mIn').value)||2;fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:uid,act,mins,bet:bet})}).then(r=>r.json()).then(d=>alert(d.msg))}
-  
+
 function mkBoard(){const r=[[1,15],[16,30],[31,45],[46,60],[61,75]],cols=r.map(([a,b])=>{let n=[];while(n.length<5){let x=Math.floor(Math.random()*(b-a+1))+a;if(!n.includes(x))n.push(x)}return n}),bd=document.getElementById('board');bd.innerHTML='';for(let row=0;row<5;row++)for(let col=0;col<5;col++){let c=document.createElement('div');c.className='cell';if(row===2&&col===2){c.innerText='FREE';c.classList.add('free','mark')}else{let num=cols[col][row];c.innerText=num;c.dataset.num=num;c.onclick=()=>{if(called.includes(num))c.classList.toggle('mark');else alert('ቁጥር '+num+' ገና አልተጠራም!')}}bd.appendChild(c)}}
 function buy(){if(!sel)return alert('ካርቴላ ይምረጡ!');fetch('/api/buy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:uid,num:sel,bet:bet})}).then(r=>r.json()).then(d=>{if(!d.ok)return alert(d.msg);bal=d.bal;document.getElementById('uBal').innerText=bal+' ብር';document.getElementById('actC').innerText=sel;mkBoard();syncU()})}
 function win(){let cs=document.querySelectorAll('.cell:not(.free)');if(cs.length===24&&Array.from(cs).every(c=>c.classList.contains('mark'))){fetch('/api/win',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:uid,name:uname,bet:bet})}).then(r=>r.json()).then(d=>{if(!d.ok)return alert(d.msg);bal=d.bal;document.getElementById('uBal').innerText=bal+' ብር';syncU();alert('🎉 Full House አሸንፈዋል! '+d.prize+' ብር ተጨምሯል።')})}else alert('❌ Full House አልሞላም!')}
