@@ -3,8 +3,9 @@ from flask import Flask, request, jsonify, render_template, Response
 import telebot
 from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo, ReplyKeyboardMarkup
 
-BOT_TOKEN = os.environ.get("9170977297:AAFoxNttnjvyfcTg3-WWLIXaqDscUZ7gw5I")
-WEBAPP_URL = os.environ.get("WEBAPP_URL", "https://onrender.com").rstrip("/")
+BOT_TOKEN = "9170977297:AAFoxNttnjvyfcTg3-WHLIXaqDscUZ7gw5I"
+WEBAPP_URL = "https://kifta-bingo-bot.onrender.com"
+
 ADMIN_ID = 7817612051
 
 bot = telebot.TeleBot(BOT_TOKEN, threaded=False)
